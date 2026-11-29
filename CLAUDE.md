@@ -5,7 +5,7 @@
 - Promesse : « Lance ta business de service et signe ton premier client en 30 jours. Sinon, t'es remboursé. »
 - Offre Black Friday : le programme (8 modules préenregistrés) à 87 $ CAD, sans coaching.
 - Le prix 87 $ doit être L'ÉLÉMENT LE PLUS VISIBLE de la page. Seul prix barré permis : le programme avec coaching 1-on-1 (1 500 $), TOUJOURS avec la mention « avec coaching 1-on-1 ».
-- Fin de l'offre : lundi 30 novembre 2026, 23 h 59, heure de l'Est. Après, les boutons d'achat se désactivent.
+- Fin de l'offre (Black Friday prolongé) : dimanche 6 décembre 2026, 23 h 59, heure de l'Est (America/Toronto). Après, les boutons d'achat se désactivent.
 - Inclus à 87 $ : les 8 modules vidéo, le Kit Copier-Coller (soumission, contrat, facture, flyer, annonce Marketplace), les 25 scripts qui signent, les automatisations IA prêtes à installer, la communauté Skool.
 - Pas d'appels de coaching dans l'offre à 87 $.
 - Garantie : « Fais les modules 1 à 5 et contacte au moins 100 clients potentiels dans les 30 jours. Si t'as pas signé ton premier client, je te rembourse tes 87 $ au complet. »

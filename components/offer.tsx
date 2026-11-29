@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRemaining } from "@/lib/clock";
-import { PRICE, PRICE_COACHING_TXT } from "@/lib/config";
+import { OFFER_LABEL, PRICE, PRICE_COACHING_TXT } from "@/lib/config";
 import { money, t } from "@/lib/text";
 
 export const CTA = `J'embarque à ${money(PRICE)}`;
@@ -10,7 +10,7 @@ const coaching = t(PRICE_COACHING_TXT);
 
 export function Countdown() {
   const s = useRemaining();
-  if (s === 0) return <p className="font-bold">{"Offre du Black Friday : terminée"}</p>;
+  if (s === 0) return <p className="font-bold">{`${OFFER_LABEL} : offre terminée`}</p>;
   const parts: [string, number | null][] = [
     ["j", s && Math.floor(s / 86400)],
     ["h", s && Math.floor(s / 3600) % 24],
@@ -19,7 +19,7 @@ export function Countdown() {
   ];
   return (
     <p className="font-semibold">
-      {"Offre du Black Friday : finit dans "}
+      {`${OFFER_LABEL} : finit dans `}
       <span role="timer" className="inline-block font-extrabold whitespace-nowrap tabular-nums">
         {parts.map(([unit, v]) => `${v === null ? "--" : String(v).padStart(2, "0")} ${unit}`).join(" ")}
       </span>
@@ -61,7 +61,7 @@ export function Ancrage({
     <div>
       {etiquette && (
         <DuringOffer>
-          <p className="etiquette">Black Friday</p>
+          <p className="etiquette">{OFFER_LABEL}</p>
         </DuringOffer>
       )}
       <p className="text-doux">
@@ -131,8 +131,8 @@ export function StickyBar({ heroId }: { heroId: string }) {
     <div
       hidden={!show}
       role="region"
-      aria-label="Offre Black Friday"
       className="fixed inset-x-0 bottom-0 z-40 border-t border-trait bg-nuit pb-[env(safe-area-inset-bottom)] text-clair md:hidden"
+      aria-label={`Offre ${OFFER_LABEL}`}
     >
       <div className="wrap flex items-center justify-between gap-3 py-2.5">
         <p className="flex min-w-0 items-baseline gap-2 leading-none">

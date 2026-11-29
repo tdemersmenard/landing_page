@@ -1,8 +1,10 @@
 /** Toutes les valeurs du site. Rien de ça ne s'écrit en dur dans les pages. */
 
-/** Fin de l'offre : lundi 30 novembre 2026, 23 h 59, heure de l'Est (UTC−5). */
-export const OFFER_END = "2026-11-30T23:59:00-05:00";
-export const OFFER_END_TEXT = "lundi 30 novembre 2026 à 23 h 59, heure de l'Est";
+/** Fin de l'offre (prolongée) : dimanche 6 décembre 2026, 23 h 59, heure de l'Est (America/Toronto, UTC−5). */
+export const OFFER_END = "2026-12-06T23:59:00-05:00";
+export const OFFER_END_TEXT = "dimanche 6 décembre 2026 à 23 h 59, heure de l'Est";
+/** Nom de l'offre affiché sur le site. */
+export const OFFER_LABEL = "Black Friday prolongé";
 
 export const BRAND = "Système TDM"; // NOM_MARQUE
 export const CONTACT_EMAIL = "academytouchgrass@gmail.com"; // COURRIEL_CONTACT

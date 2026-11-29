@@ -251,7 +251,7 @@ Les 8 modules vidéo de Système TDM
 
 {{prix}}
 
-Jusqu'au lundi 30 novembre 2026, 23 h 59, heure de l'Est
+Black Friday prolongé jusqu'au dimanche 6 décembre 2026, 23 h 59, heure de l'Est
 
 - **Module 5 : trouve tes clients en 7 jours.** Porte-à-porte, Marketplace, groupes Facebook, flyers, références.
 - **Module 6 : vends sans être gêné.** Des scripts pour la porte, le téléphone et les textos, et les réponses aux objections.

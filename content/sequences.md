@@ -6,7 +6,7 @@
 - **Arrêts.** On arrête toute relance dès un achat (événement « achat_complete » envoyé par le webhook Stripe), un STOP ou un désabonnement.
 - **Chaque courriel** finit par le pied de page plus bas (nom, adresse, désabonnement).
 - **Chaque texto** finit par « Réponds STOP pour te désabonner ». Envoi entre 9 h et 20 h.
-- **Rien après le lundi 30 novembre 2026, 23 h 59.** Un envoi dont l'heure est passée est sauté, pas reporté.
+- **Rien après le dimanche 6 décembre 2026, 23 h 59.** Un envoi dont l'heure est passée est sauté, pas reporté.
 - Aucun revenu promis. Aucun faux témoignage.
 - Variables : `{{prenom}}`, `{{email}}`, `{{lien_page}}` (la page de vente, /), `{{lien_pdf}}`, `{{lien_paiement}}` (/paiement), `{{lien_skool}}` (le cours, envoyé après l'achat), `{{lien_reservation}}` (Calendly, PLAN_DE_MATCH_URL), `{{lien_desabonnement}}`, `{{adresse_entreprise}}`, `{{date_limite_credit}}` (achat + 14 jours).
 
@@ -41,7 +41,7 @@ Le plus dur, c'est pas de savoir tondre un gazon ou laver une vitre. C'est de ch
 
 Si t'hésites entre deux services, prends celui que tu peux offrir à quelqu'un cette semaine.
 
-La suite, étape par étape, c'est les 8 modules de Système TDM. C'est 87 $ jusqu'à lundi : {{lien_page}}
+La suite, étape par étape, c'est les 8 modules de Système TDM. C'est 87 $ jusqu'au dimanche 6 décembre : {{lien_page}}
 
 Thomas
 
@@ -73,7 +73,7 @@ Je peux pas te garantir un revenu. Ça dépend de ton travail, de ton coin et de
 
 Thomas
 
-### Courriel 5 : lundi 30 novembre, 18 h
+### Courriel 5 : dimanche 6 décembre, 18 h
 
 **Objet :** Ça finit à 23 h 59
 
@@ -113,7 +113,7 @@ Une question? Réponds à ce courriel, c'est moi qui lis.
 
 Thomas
 
-### Texto : lundi 30 novembre, 18 h
+### Texto : dimanche 6 décembre, 18 h
 
 {{prenom}}, c'est Thomas de Système TDM. Le prix de 87 $ finit ce soir à 23 h 59 : {{lien_paiement}} Réponds STOP pour te désabonner
 

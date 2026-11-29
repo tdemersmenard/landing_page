@@ -1,4 +1,4 @@
-import { OFFER_END_TEXT, PRICE, PRICE_COACHING_TXT } from "@/lib/config";
+import { OFFER_END_TEXT, OFFER_LABEL, PRICE, PRICE_COACHING_TXT } from "@/lib/config";
 
 export const modules = [
   ["Choisis ton service", "Une grille selon ton coin, ton budget et la demande, avec une calculatrice de rentabilité."],
@@ -40,7 +40,7 @@ export const faq = [
   ],
   [
     `Pourquoi juste ${PRICE} $ ?`,
-    `C'est le prix Black Friday, pour un programme préenregistré, sans appels de coaching. L'offre finit le ${OFFER_END_TEXT}.`,
+    `C'est le prix du ${OFFER_LABEL}, pour un programme préenregistré, sans appels de coaching. L'offre finit le ${OFFER_END_TEXT}.`,
   ],
 ];
 

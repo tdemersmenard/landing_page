@@ -4,14 +4,14 @@ import { Ancrage, BuyButton, Countdown, CTA as cta, DuringOffer, StickyBar } fro
 import { Proofs } from "@/components/Proofs";
 import { TrackView } from "@/components/TrackView";
 import { offreGrille, Vsl } from "@/components/Vsl";
-import { BRAND, EBOOK_TITLE, OFFER_END_TEXT, PRICE, SKOOL_MEMBERS, VIDEO_URL } from "@/lib/config";
+import { BRAND, EBOOK_TITLE, OFFER_END_TEXT, OFFER_LABEL, PRICE, SKOOL_MEMBERS, VIDEO_URL } from "@/lib/config";
 import { faq, included, modules } from "@/lib/content";
 import { pageMeta } from "@/lib/meta";
 import { t } from "@/lib/text";
 
 export const metadata = pageMeta({
-  title: `${BRAND} : les 8 modules à ${PRICE} $ (Black Friday)`,
-  description: `Lance ta business de service avec ${BRAND} : 8 modules vidéo à ${PRICE} $ CAD jusqu'au ${OFFER_END_TEXT}.`,
+  title: `${BRAND} : les 8 modules à ${PRICE} $ (${OFFER_LABEL})`,
+  description: `${OFFER_LABEL} : lance ta business de service avec ${BRAND}, 8 modules vidéo à ${PRICE} $ CAD jusqu'au ${OFFER_END_TEXT}.`,
   path: "/",
 });
 
@@ -72,7 +72,7 @@ export default function Page() {
               <DuringOffer>
                 <p className="mt-5 inline-flex items-center gap-2 rounded-full border border-trait bg-panneau px-3 py-1 text-xs font-bold">
                   <span aria-hidden="true" className="size-2 rounded-full bg-accent" />
-                  Black Friday
+                  {OFFER_LABEL}
                   <span className="text-doux">{BRAND}</span>
                 </p>
               </DuringOffer>
