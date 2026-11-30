@@ -1,3 +1,4 @@
+import { Cadeau } from "@/components/Cadeau";
 import { Footer } from "@/components/Footer";
 import { Ancrage, BandeauOffre, Prix } from "@/components/offer";
 import { PaiementForm } from "@/components/PaiementForm";
@@ -67,7 +68,7 @@ export default function Paiement() {
             </section>
 
             <section aria-label="Témoignages" className="apparait lg:col-start-1 lg:row-start-3">
-              <Temoignages ids={["vitres", "vente3000"]} />
+              <Temoignages ids={["vitres", "vente3000"]} entete />
             </section>
 
             <section aria-label="Paiement" className="apparait carte p-5 sm:p-7 lg:col-start-2 lg:row-span-3 lg:row-start-1">
@@ -77,6 +78,7 @@ export default function Paiement() {
         </div>
       </main>
       <Footer className="pb-16" />
+      <Cadeau complet />
     </>
   );
 }

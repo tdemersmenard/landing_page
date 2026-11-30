@@ -1,11 +1,11 @@
+import { Cadeau } from "@/components/Cadeau";
 import { Footer } from "@/components/Footer";
 import { MerciButton, MerciOffer } from "@/components/MerciOffer";
-import { DuringOffer } from "@/components/offer";
 import { Proofs } from "@/components/Proofs";
 import { Temoignages } from "@/components/Temoignage";
 import { TrackView } from "@/components/TrackView";
-import { offreGrille, Vsl } from "@/components/Vsl";
-import { EBOOK_PDF, OFFER_END_TEXT } from "@/lib/config";
+import { Vsl } from "@/components/Vsl";
+import { BRAND, EBOOK_PDF } from "@/lib/config";
 import { faq, faqMerci, modules } from "@/lib/content";
 import { pageMeta } from "@/lib/meta";
 import { offreActive, prixA } from "@/lib/offre";
@@ -50,24 +50,25 @@ export default function Merci() {
             <p className="mx-auto mt-2 max-w-md text-center text-sm text-doux">
               {t("Tu le vois pas ? Check tes courriels indésirables (pourriel) et déplace-le dans ta boîte de réception pour recevoir la suite.")}
             </p>
-            {/* Après la date limite : même offre, au prix courant, sans la mention de l'offre réservée. */}
-            <>
-              <h1 className="large mx-auto mt-5 max-w-3xl text-center text-[clamp(1.55rem,3.6vw,2.8rem)] leading-[1.12]">
-                {t("Avant que tu partes : t'as choisi ton service ? Voici comment signer ton premier client.")}
-              </h1>
-              <DuringOffer>
-                <p className="mx-auto mt-4 max-w-2xl rounded-2xl border border-accent/40 bg-[#0f2418] px-4 py-3 text-center text-[0.95rem] font-semibold leading-snug">
-                  {t(`Offre réservée à ceux qui viennent de prendre l'ebook : les 8 modules à ${prix} $, jusqu'au ${OFFER_END_TEXT}.`)}
-                </p>
-              </DuringOffer>
-              <div className={offreGrille}>
-                <Vsl />
-                <div className="carte p-5 sm:p-7">
-                  <MerciOffer />
-                </div>
-              </div>
-              <Temoignages ids={["vente3000", "vitres"]} grille="md:grid-cols-2" className="mx-auto mt-8 max-w-4xl" />
-            </>
+
+            {/* 1. Le gros titre  2. La vidéo  3. Le prix et le bouton vers /paiement. Après la date limite : même chose au prix courant. */}
+            <h1 className="large mx-auto mt-7 max-w-3xl text-center text-[clamp(1.9rem,5.5vw,3.4rem)] leading-[1.08]">
+              {t("Tu viens de récupérer l'ebook. C'est déjà une étape importante pour lancer ta business.")}
+              <span className="mt-3 block text-accent">{t("Mais il te manque un élément clé.")}</span>
+            </h1>
+            <p className="mx-auto mt-4 max-w-2xl text-center text-lg leading-snug text-doux">
+              {t(`Le plan pour signer ton premier client : les 8 modules de ${BRAND}, à ${prix} $. Regarde la vidéo.`)}
+            </p>
+
+            <div className="mt-8">
+              <Vsl />
+            </div>
+
+            <div className="carte mx-auto mt-8 max-w-md p-5 text-left sm:p-7">
+              <MerciOffer />
+            </div>
+
+            <Temoignages ids={["vente3000", "vitres"]} grille="md:grid-cols-2" entete className="mx-auto mt-12 max-w-4xl" />
           </div>
         </section>
 
@@ -116,6 +117,7 @@ export default function Merci() {
         </>
       </main>
       <Footer className="pb-16" />
+      <Cadeau />
     </>
   );
 }

@@ -1,7 +1,6 @@
 "use client";
 
 import { type FormEvent, useEffect, useRef, useState } from "react";
-import { Cadeau } from "@/components/Cadeau";
 import { Consent } from "@/components/Consent";
 import { Field } from "@/components/Field";
 import { readAttribution } from "@/lib/attribution";
@@ -365,9 +364,7 @@ export function PaiementForm() {
       </div>
       <div ref={paymentBox} className="min-h-[12rem]" aria-busy={!pret} />
 
-      <Cadeau complet className="mt-2" />
-
-      <div className="rounded-2xl border border-accent/40 bg-[#0f2418] px-4 py-3 text-sm leading-snug sm:text-[0.95rem]">
+      <div className="mt-2 rounded-2xl border border-accent/40 bg-[#0f2418] px-4 py-3 text-sm leading-snug sm:text-[0.95rem]">
         <p>
           <strong>
             <span aria-hidden="true" className="text-accent">

@@ -11,9 +11,26 @@ export function Temoignage({ id }: { id: TemoignageId }) {
 }
 
 /** Plusieurs témoignages. La mention « résultats non typiques » suit dès qu'un des messages parle d'argent. */
-export function Temoignages({ ids, className = "", grille = "" }: { ids: TemoignageId[]; className?: string; grille?: string }) {
+export function Temoignages({
+  ids,
+  className = "",
+  grille = "",
+  entete = false,
+}: {
+  ids: TemoignageId[];
+  className?: string;
+  grille?: string;
+  /** Étiquette « Témoignages » + petit titre au-dessus, pour qu'on sache tout de suite ce que c'est. */
+  entete?: boolean;
+}) {
   return (
     <div className={className}>
+      {entete && (
+        <div className="mb-4">
+          <p className="etiquette-verte">Témoignages</p>
+          <p className="sous mt-2 text-lg">{"Ce qu'ils m'écrivent sur Instagram"}</p>
+        </div>
+      )}
       <ul className={`grid gap-3 ${grille}`}>
         {ids.map((id) => (
           <li key={id}>

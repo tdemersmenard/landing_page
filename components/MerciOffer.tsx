@@ -1,6 +1,5 @@
 "use client";
 
-import { Cadeau } from "@/components/Cadeau";
 import { Ancrage, BuyButton, Countdown } from "@/components/offer";
 import { useSavedLead } from "@/lib/savedLead";
 
@@ -27,7 +26,6 @@ export function MerciOffer() {
       <div className="mt-3 text-sm">
         <Countdown />
       </div>
-      <Cadeau className="mt-3" />
       <MerciButton className="mt-3" />
     </div>
   );

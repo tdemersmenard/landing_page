@@ -127,7 +127,6 @@ export default function Page() {
                   <div className="mt-5 border-t border-trait pt-5">
                     <Ancrage etiquette note taille="text-[min(28vw,7.5rem)]" />
                   </div>
-                  <Cadeau className="mt-4" />
                   <BuyButton className="mt-6 w-full" />
                 </div>
               </div>
@@ -206,7 +205,7 @@ export default function Page() {
           </section>
 
           <section className="section wrap !max-w-5xl">
-            <Entete etiquette="Messages reçus" titre="Ce qu'ils m'écrivent" />
+            <Entete etiquette="Témoignages" titre="Ce qu'ils m'écrivent sur Instagram" />
             <Temoignages ids={["vente5000", "vente3000", "vitres"]} grille="md:grid-cols-3" className="mt-10" />
             <Cta />
           </section>
@@ -287,6 +286,7 @@ export default function Page() {
         <Footer />
 
         <StickyBar heroId="hero" />
+        <Cadeau className="bottom-[5.5rem] md:bottom-6" />
       </div>
     </>
   );
