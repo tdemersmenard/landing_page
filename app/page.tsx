@@ -2,6 +2,7 @@ import Image from "next/image";
 import { Footer } from "@/components/Footer";
 import { Ancrage, BuyButton, Countdown, CTA as cta, DuringOffer, StickyBar } from "@/components/offer";
 import { Proofs } from "@/components/Proofs";
+import { Temoignages } from "@/components/Temoignage";
 import { TrackView } from "@/components/TrackView";
 import { offreGrille, Vsl } from "@/components/Vsl";
 import { BRAND, EBOOK_TITLE, OFFER_END_TEXT, OFFER_LABEL, PRICE, SKOOL_MEMBERS, VIDEO_URL } from "@/lib/config";
@@ -182,6 +183,12 @@ export default function Page() {
               <p>{"Aujourd'hui, j'aide ceux qui veulent lancer leur business de service à leur tour."}</p>
               <p className="text-sm">{"C'est mon résultat. Le tien dépend de ton travail, de ton coin et de ton service."}</p>
             </div>
+            <Cta />
+          </section>
+
+          <section className="section wrap !max-w-5xl">
+            <Entete etiquette="Messages reçus" titre="Ce qu'ils m'écrivent" />
+            <Temoignages ids={["vente5000", "vente3000", "vitres"]} grille="md:grid-cols-3" className="mt-10" />
             <Cta />
           </section>
 

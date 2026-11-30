@@ -10,6 +10,12 @@ export const contact = {
   consentement: z.boolean().catch(false), // Seul un vrai `true` compte comme un consentement.
 };
 export const telephone = champ("telephone").transform(normalizePhone);
+/** /paiement : téléphone facultatif. Vide = accepté ; rempli = doit être un vrai numéro. */
+export const telephoneOptionnel = z
+  .string()
+  .catch("")
+  .refine((s) => !s.trim() || isValid.telephone(s), { error: MESSAGES.telephone })
+  .transform((s) => (s.trim() ? normalizePhone(s) : ""));
 
 export function invalidResponse(error: z.ZodError): Response {
   const erreurs: Erreurs = {};

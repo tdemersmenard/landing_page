@@ -34,7 +34,7 @@ export async function stripeApi<T>(path: string, params?: Record<string, unknown
     signal: AbortSignal.timeout(10_000),
   });
   const body = await res.json().catch(() => null);
-  if (!res.ok) throw new Error(`Stripe a répondu ${res.status} (${body?.error?.code ?? body?.error?.type ?? "?"})`);
+  if (!res.ok) throw new Error(`Stripe a répondu ${res.status} (${body?.error?.code ?? body?.error?.type ?? "?"}) ${body?.error?.message ?? ""}`.trim());
   return body as T;
 }
 

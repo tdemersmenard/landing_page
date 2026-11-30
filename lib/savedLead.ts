@@ -21,10 +21,11 @@ function raw(): string | null {
   }
 }
 
+// Le téléphone peut être vide : il est facultatif sur /paiement.
 function parse(s: string | null): Values | null {
   try {
     const l = JSON.parse(s ?? "null");
-    return l && CHAMPS.every((c) => typeof l[c] === "string" && isValid[c](l[c])) ? { ...l, consentement: l.consentement === true } : null;
+    return l && CHAMPS.every((c) => typeof l[c] === "string" && (isValid[c](l[c]) || (c === "telephone" && l[c] === ""))) ? { ...l, consentement: l.consentement === true } : null;
   } catch {
     return null;
   }

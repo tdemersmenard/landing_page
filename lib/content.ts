@@ -44,6 +44,24 @@ export const faq = [
   ],
 ];
 
+/**
+ * Vrais messages reçus par Thomas sur Instagram. Copiés EXACTEMENT (fautes et emoji compris) : ne pas corriger.
+ * `montant` = le message parle d'argent : la mention « résultats non typiques » doit suivre.
+ */
+export const temoignages = {
+  vente5000: { texte: "Merci Thomas j'ai déjà vendu pour 5000$ de service la première semaine de service ;)", montant: true },
+  vente3000: { texte: "deja 3000$ de fait, merci !", montant: true },
+  vitres: {
+    texte:
+      "yoo merci bro tu m'as aidé à comprendre comment faire pour aller chercher des clients pour ma business de lavage de vitre, en plus avec les automatisations Ai que tu m'as montré je répond beaucoup plus vite aux clients",
+    montant: false,
+  },
+} as const;
+export type TemoignageId = keyof typeof temoignages;
+export const TEMOIGNAGE_SOURCE = "Message reçu par Thomas sur Instagram";
+/** Obligatoire sous tout témoignage avec un montant. Ne pas enlever. */
+export const RESULTATS_NON_TYPIQUES = "Ces résultats ne sont pas typiques. Ton résultat dépend de ton travail, de ton coin et de ton service.";
+
 /** Question de plus sur /ebook/merci. */
 export const faqMerci = [
   [

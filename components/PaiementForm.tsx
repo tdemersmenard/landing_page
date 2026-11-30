@@ -9,7 +9,7 @@ import { type Champ, CHAMPS, type Erreurs, isValid, validate } from "@/lib/lead"
 import { trackAddPayment, trackCheckout } from "@/lib/pixel";
 import { readLead, readReference, saveLead, saveReference } from "@/lib/savedLead";
 import { sendLead } from "@/lib/sendLead";
-import { money } from "@/lib/text";
+import { money, t } from "@/lib/text";
 
 type Prefill = Partial<Record<Champ, string>>;
 
@@ -142,21 +142,24 @@ export function PaiementForm() {
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
 
-  // Avant le PageView du pixel (les effets des enfants passent avant ceux du layout).
+  // Avant le PageView du pixel (les effets des enfants passent avant ceux du layout) : retire les infos de l'URL.
   useEffect(() => {
     const p = lirePrefill();
     setPrefill(p);
     setEmailOk(isValid.email(p.email ?? ""));
-    if (unePrSession("checkout_suivi")) trackCheckout();
   }, []);
 
-  /** Panier abandonné : achat_commence dès que le courriel est valide, une fois par session. */
+  /**
+   * Panier abandonné : dès que le courriel est valide (en quittant le champ, ou au clic sur Payer s'il était prérempli),
+   * achat_commence part à Make et InitiateCheckout au pixel. Chacun une seule fois par session.
+   */
   function capturerPanier(form: HTMLFormElement | null) {
     if (!form || panierEnvoye.current) return;
     const data = new FormData(form);
     const email = String(data.get("email") ?? "").trim();
     if (!isValid.email(email)) return;
     panierEnvoye.current = true;
+    if (unePrSession("checkout_suivi")) trackCheckout();
     if (!unePrSession("panier_envoye")) return;
     void sendLead({
       type: "achat_commence",
@@ -181,6 +184,7 @@ export function PaiementForm() {
           mode: "payment",
           amount: PRICE_CENTS,
           currency: CURRENCY,
+          excludedPaymentMethodTypes: ["affirm", "klarna"], // Comme le PaymentIntent.
           appearance,
           locale: "fr-CA",
           fonts: [{ cssSrc: "https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" }],
@@ -190,7 +194,8 @@ export function PaiementForm() {
 
         const payment = els.create("payment", {
           fields: { billingDetails: { name: "never", email: "never", phone: "never" } },
-          wallets: { applePay: "never", googlePay: "never" }, // Déjà offerts au-dessus.
+          // Apple Pay et Google Pay sont déjà offerts par le bouton express au-dessus : pas de doublon ici.
+          wallets: { applePay: "never", googlePay: "never" },
         });
         payment.on("ready", () => setPret(true));
         payment.mount(paymentBox.current);
@@ -246,7 +251,8 @@ export function PaiementForm() {
       if (first) form.querySelector<HTMLInputElement>(`[name=${first}]`)?.focus();
       return !!first;
     };
-    const champsOk = !show(validate(infos, CHAMPS));
+    // Téléphone facultatif : vérifié seulement s'il est rempli.
+    const champsOk = !show(validate(infos, infos.telephone ? CHAMPS : ["prenom", "email"]));
     capturerPanier(form); // Courriel prérempli ou rempli automatiquement, jamais quitté.
 
     setBusy(true);
@@ -267,7 +273,7 @@ export function PaiementForm() {
       confirmParams: {
         return_url: returnUrl(),
         receipt_email: infos.email,
-        payment_method_data: { billing_details: { name: infos.prenom, email: infos.email, phone: infos.telephone } },
+        payment_method_data: { billing_details: { name: infos.prenom, email: infos.email, phone: infos.telephone || null } },
       },
     });
     // Sans erreur, Stripe redirige vers /merci-achat.
@@ -308,7 +314,14 @@ export function PaiementForm() {
           }}
           onBlur={(e) => capturerPanier(e.currentTarget.form)}
         />
-        <Field label="Téléphone" type="tel" autoComplete="tel" defaultValue={prefill?.telephone} {...field("telephone")} />
+        <Field
+          label="Téléphone (optionnel)"
+          type="tel"
+          autoComplete="tel"
+          required={false}
+          defaultValue={prefill?.telephone}
+          {...field("telephone")}
+        />
       </div>
       <Consent />
 
@@ -321,14 +334,34 @@ export function PaiementForm() {
       </div>
       <div ref={paymentBox} className="min-h-[12rem]" aria-busy={!pret} />
 
-      <button type="submit" disabled={busy || !pret || !emailOk} className="btn mt-2 w-full">
+      <div className="mt-2 rounded-2xl border border-accent/40 bg-[#0f2418] px-4 py-3 text-[0.95rem] leading-snug">
+        <p>
+          <strong>
+            <span aria-hidden="true" className="text-accent">
+              ✓{" "}
+            </span>
+            {t("Garantie 30 jours :")}
+          </strong>{" "}
+          {t(`fais les modules 1 à 5 et contacte au moins 100 clients potentiels. Pas de client signé ? Je te rembourse tes ${PRICE} $ au complet.`)}{" "}
+          <a href="/remboursement" className="text-sm whitespace-nowrap underline underline-offset-4">
+            Conditions
+          </a>
+        </p>
+      </div>
+
+      {/* Juste au-dessus du bouton, pour qu'on la voie sans chercher. */}
+      <p
+        id="paiement-erreur"
+        role="alert"
+        className="rounded-2xl border border-erreur/70 bg-erreur/10 px-4 py-3 font-semibold text-erreur empty:hidden"
+      >
+        {message}
+      </p>
+      <button type="submit" disabled={busy || !pret || !emailOk} aria-describedby="paiement-erreur" className="btn w-full">
         {busy ? "Un instant…" : `Payer ${money(PRICE)} et accéder au programme`}
       </button>
       <p className="text-center text-sm leading-snug text-doux">
         Paiement sécurisé par Stripe. Ton accès arrive par courriel tout de suite après le paiement.
-      </p>
-      <p id="paiement-erreur" role="alert" className="font-semibold text-erreur empty:hidden">
-        {message}
       </p>
     </form>
   );

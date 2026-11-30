@@ -7,7 +7,7 @@ export function Footer({ className = "pb-40" }: { className?: string }) {
     <footer className={`border-t border-trait pt-12 text-doux ${className}`}>
       <div className="wrap">
         <p className="max-w-3xl">
-          Les revenus ne sont pas garantis. Les résultats mentionnés sont ceux du fondateur. Les tiens vont dépendre de ton
+          Les revenus ne sont pas garantis. Les résultats mentionnés sont ceux du fondateur ou de personnes qui lui ont écrit, et ne sont pas typiques. Les tiens vont dépendre de ton
           travail, de ton coin, de ton service et de la demande.
         </p>
         <nav aria-label="Liens légaux" className="mt-8 flex flex-col gap-x-8 gap-y-4 sm:flex-row sm:flex-wrap">

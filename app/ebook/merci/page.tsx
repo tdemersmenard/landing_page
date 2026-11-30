@@ -2,6 +2,7 @@ import { Footer } from "@/components/Footer";
 import { MerciButton, MerciOffer } from "@/components/MerciOffer";
 import { DuringOffer } from "@/components/offer";
 import { Proofs } from "@/components/Proofs";
+import { Temoignages } from "@/components/Temoignage";
 import { TrackView } from "@/components/TrackView";
 import { offreGrille, Vsl } from "@/components/Vsl";
 import { EBOOK_PDF, OFFER_END_TEXT, PRICE } from "@/lib/config";
@@ -67,6 +68,7 @@ export default function Merci() {
                   <MerciOffer />
                 </div>
               </div>
+              <Temoignages ids={["vente3000", "vitres"]} grille="md:grid-cols-2" className="mx-auto mt-8 max-w-4xl" />
             </DuringOffer>
           </div>
         </section>

@@ -3,9 +3,10 @@ import path from "node:path";
 
 export const OG_SIZE = { width: 1200, height: 630 };
 
-export const archivo = async () => [
-  { name: "Archivo", data: await readFile(path.join(process.cwd(), "assets/archivo-900.woff")), weight: 900 as const },
-];
+const police = (fichier: string) => readFile(path.join(process.cwd(), "assets", fichier));
 
-export const couverture = async () =>
-  `data:image/png;base64,${(await readFile(path.join(process.cwd(), "assets/ebook-couverture.png"))).toString("base64")}`;
+export const archivo = async () => [
+  { name: "Archivo", data: await police("archivo-900.woff"), weight: 900 as const },
+  // Police du titre de la couverture de l'ebook (comme le PDF et la page /ebook).
+  { name: "Bebas", data: await police("bebas-neue-400.woff"), weight: 400 as const },
+];

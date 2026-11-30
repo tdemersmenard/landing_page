@@ -32,7 +32,7 @@
 8. Grossis : pubs locales et premier employé.
 
 ## Le lead magnet
-Ebook gratuit : « Les 7 services que tu peux lancer avec moins de 500 $ ».
+Ebook gratuit : « Les 7 services qui peuvent te rapporter jusqu'à 900 $ par semaine cet été » (EBOOK_TITLE dans lib/config.ts).
 
 ## Public et ton
 - Jeunes du Québec qui veulent arrêter de travailler au salaire minimum pour un boss.

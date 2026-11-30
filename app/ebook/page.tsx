@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { EbookCover } from "@/components/EbookCover";
 import { EbookForm } from "@/components/EbookForm";
 import { Footer } from "@/components/Footer";
 import { EBOOK_TITLE } from "@/lib/config";
@@ -26,15 +26,7 @@ export default function Ebook() {
         <div className="wrap grid !max-w-5xl items-center gap-x-14 gap-y-6 pt-6 pb-14 lg:grid-cols-2 lg:py-20">
           <div>
             <div className="flex items-center gap-4 lg:block">
-              <Image
-                src="/ebook-couverture.webp"
-                alt="Couverture de l'ebook"
-                width={306}
-                height={396}
-                priority
-                sizes="(min-width: 64rem) 13rem, 5.5rem"
-                className="w-22 shrink-0 rounded-md shadow-[0_0_40px_rgb(66_178_112/0.3)] lg:mb-8 lg:w-52"
-              />
+              <EbookCover className="w-22 shrink-0 rounded-md shadow-[0_0_40px_rgb(66_178_112/0.3)] lg:mb-8 lg:w-52" />
               <div>
                 <p className="etiquette-verte">Ebook gratuit</p>
                 <h1 className="large mt-2 text-[1.45rem] leading-tight lg:mt-4 lg:text-4xl">{t(EBOOK_TITLE)}</h1>
