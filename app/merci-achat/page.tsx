@@ -1,6 +1,7 @@
 import { Footer } from "@/components/Footer";
 import { Purchase } from "@/components/Purchase";
-import { BRAND, PLAN_DE_MATCH_URL } from "@/lib/config";
+import { aDroitAuCadeau } from "@/lib/cadeau";
+import { BRAND, BUMP_BOOKING_URL, CADEAU, PLAN_DE_MATCH_URL } from "@/lib/config";
 import { pageMeta } from "@/lib/meta";
 import { type PaymentIntent, stripeApi } from "@/lib/stripe";
 import { t } from "@/lib/text";
@@ -31,6 +32,9 @@ export default async function MerciAchat({ searchParams }: { searchParams: Param
   const pi = await paiement(await searchParams);
   const reussi = pi?.status === "succeeded" || pi?.status === "processing";
   const prenom = pi?.metadata.prenom;
+  const bump = pi?.metadata.order_bump === "oui";
+  // Cadeau : achat avant la date limite ET parmi les 20 premiers (vraies ventes Stripe). Rien si Stripe ne répond pas.
+  const cadeau = reussi && pi ? (await aDroitAuCadeau(pi)) === true : false;
 
   return (
     <>
@@ -41,13 +45,30 @@ export default async function MerciAchat({ searchParams }: { searchParams: Param
               <p className="etiquette-verte">✓ Paiement reçu</p>
               <h1 className="titre mt-5">{t(prenom ? `Bienvenue dans ${BRAND}, ${prenom} !` : `Bienvenue dans ${BRAND} !`)}</h1>
               <p className="mt-4 text-lg text-doux">{t("Regarde tes courriels : ton accès est en route.")}</p>
+              {bump && (
+                <div className="carte mt-10 border-accent/50 p-6 sm:p-8">
+                  <p className="sous text-lg">Ta séance de lancement 1-on-1 (45 min)</p>
+                  {BUMP_BOOKING_URL ? (
+                    <a href={BUMP_BOOKING_URL} className="btn mt-5 w-full">
+                      Réserver ma séance de lancement (45 min)
+                    </a>
+                  ) : (
+                    <p className="mt-3 text-lg">{t("Je t'écris d'ici 24 h pour fixer ta séance.")}</p>
+                  )}
+                </div>
+              )}
+              {cadeau && (
+                <p className="mt-6 rounded-2xl border-2 border-[#e0b84f]/70 bg-[#e0b84f]/10 px-4 py-3 text-left leading-snug">
+                  {t(`🎁 ${CADEAU.rappel}`)}
+                </p>
+              )}
               <div className="carte mt-10 p-6 sm:p-8">
                 <p className="sous text-lg">Prochaine étape</p>
                 <a href={PLAN_DE_MATCH_URL} className="btn mt-5 w-full">
                   Réserve ton appel Plan de match gratuit de 20 min
                 </a>
               </div>
-              {pi?.status === "succeeded" && <Purchase id={pi.id} />}
+              {pi?.status === "succeeded" && <Purchase id={pi.id} value={pi.amount_received / 100} />}
             </>
           ) : (
             <>

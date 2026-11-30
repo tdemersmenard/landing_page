@@ -5,9 +5,10 @@ import { Proofs } from "@/components/Proofs";
 import { Temoignages } from "@/components/Temoignage";
 import { TrackView } from "@/components/TrackView";
 import { offreGrille, Vsl } from "@/components/Vsl";
-import { EBOOK_PDF, OFFER_END_TEXT, PRICE } from "@/lib/config";
+import { EBOOK_PDF, OFFER_END_TEXT } from "@/lib/config";
 import { faq, faqMerci, modules } from "@/lib/content";
 import { pageMeta } from "@/lib/meta";
+import { offreActive, prixA } from "@/lib/offre";
 import { t } from "@/lib/text";
 
 export const metadata = pageMeta({
@@ -32,6 +33,8 @@ const Entete = ({ etiquette, titre }: { etiquette: string; titre: string }) => (
 );
 
 export default function Merci() {
+  const actif = offreActive();
+  const prix = prixA(actif);
   return (
     <>
       <TrackView />
@@ -47,21 +50,16 @@ export default function Merci() {
             <p className="mx-auto mt-2 max-w-md text-center text-sm text-doux">
               {t("Tu le vois pas ? Check tes courriels indésirables (pourriel) et déplace-le dans ta boîte de réception pour recevoir la suite.")}
             </p>
-            <DuringOffer
-              after={
-                <div className="py-16 text-center">
-                  <h1 className="titre">Merci !</h1>
-                  <p className="mt-4 text-lg">Bonne lecture. Si le courriel tarde, vérifie tes indésirables (pourriel).</p>
-                  <Pdf className="mt-5 inline-block text-lg font-semibold" />
-                </div>
-              }
-            >
+            {/* Après la date limite : même offre, au prix courant, sans la mention de l'offre réservée. */}
+            <>
               <h1 className="large mx-auto mt-5 max-w-3xl text-center text-[clamp(1.55rem,3.6vw,2.8rem)] leading-[1.12]">
                 {t("Avant que tu partes : t'as choisi ton service ? Voici comment signer ton premier client.")}
               </h1>
-              <p className="mx-auto mt-4 max-w-2xl rounded-2xl border border-accent/40 bg-[#0f2418] px-4 py-3 text-center text-[0.95rem] font-semibold leading-snug">
-                {t(`Offre réservée à ceux qui viennent de prendre l'ebook : les 8 modules à ${PRICE} $, jusqu'au ${OFFER_END_TEXT}.`)}
-              </p>
+              <DuringOffer>
+                <p className="mx-auto mt-4 max-w-2xl rounded-2xl border border-accent/40 bg-[#0f2418] px-4 py-3 text-center text-[0.95rem] font-semibold leading-snug">
+                  {t(`Offre réservée à ceux qui viennent de prendre l'ebook : les 8 modules à ${prix} $, jusqu'au ${OFFER_END_TEXT}.`)}
+                </p>
+              </DuringOffer>
               <div className={offreGrille}>
                 <Vsl />
                 <div className="carte p-5 sm:p-7">
@@ -69,13 +67,13 @@ export default function Merci() {
                 </div>
               </div>
               <Temoignages ids={["vente3000", "vitres"]} grille="md:grid-cols-2" className="mx-auto mt-8 max-w-4xl" />
-            </DuringOffer>
+            </>
           </div>
         </section>
 
         <Proofs />
 
-        <DuringOffer>
+        <>
           <section className="section wrap !max-w-4xl">
             <Entete etiquette="Le programme" titre="Les 8 modules" />
             <ol className="carte mt-8 grid gap-x-10 px-5 py-2 sm:grid-cols-2 sm:px-7">
@@ -91,7 +89,7 @@ export default function Merci() {
             <Entete etiquette="Garantie 30 jours" titre="Pas de client ? Je te rembourse." />
             <p className="mt-5 text-lg text-doux">
               {t(
-                `« Fais les modules 1 à 5 et contacte au moins 100 clients potentiels dans les 30 jours. Si t'as pas signé ton premier client, je te rembourse tes ${PRICE} $ au complet. »`,
+                `« Fais les modules 1 à 5 et contacte au moins 100 clients potentiels dans les 30 jours. Si t'as pas signé ton premier client, je te rembourse tes ${prix} $ au complet. »`,
               )}
             </p>
             <a href="/remboursement" className="mt-3 inline-block underline underline-offset-4">
@@ -101,7 +99,7 @@ export default function Merci() {
           <section className="section wrap !max-w-3xl">
             <Entete etiquette="Questions" titre="Tes questions" />
             <div className="mt-10 space-y-3">
-              {[...faqMerci, ...faq.filter(([q]) => q.startsWith("Ça me prend") || q.startsWith("Pourquoi juste"))].map(([q, a]) => (
+              {[...faqMerci(prix), ...faq(actif, prix).filter(([q]) => q.startsWith("Ça me prend") || q.startsWith("Pourquoi juste"))].map(([q, a]) => (
                 <details key={q} className="carte px-5 sm:px-6">
                   <summary className="flex items-center justify-between gap-4 py-5 font-bold">
                     {t(q)}
@@ -115,7 +113,7 @@ export default function Merci() {
             </div>
             <MerciButton className="mx-auto mt-10 max-w-md text-center" />
           </section>
-        </DuringOffer>
+        </>
       </main>
       <Footer className="pb-16" />
     </>

@@ -1,4 +1,4 @@
-import { OFFER_END_TEXT, OFFER_LABEL, PRICE, PRICE_COACHING_TXT } from "@/lib/config";
+import { OFFER_END_TEXT, OFFER_LABEL, PRICE_COACHING_TXT } from "@/lib/config";
 
 export const modules = [
   ["Choisis ton service", "Une grille selon ton coin, ton budget et la demande, avec une calculatrice de rentabilité."],
@@ -11,17 +11,18 @@ export const modules = [
   ["Grossis", "Les pubs locales et ton premier employé."],
 ];
 
-/** Image (public/inclus), titre, texte. Images d'ambiance, pas des captures. */
-export const included = [
+/** Image (public/inclus), titre, texte. Images d'ambiance, pas des captures. `prix` = prix courant (87 $ ou 197 $). */
+export const included = (prix: number) => [
   ["modules", "Les 8 modules vidéo", "De « je sais pas quoi lancer » jusqu'à ton premier employé."],
   ["kit", "Le Kit Copier-Coller", "Soumission, contrat, facture, flyer et annonce Marketplace."],
   ["scripts", "Les 25 scripts qui signent", "Quoi dire à la porte, au téléphone et par texto."],
   ["ia", "Les automatisations IA", "Prêtes à installer, pour perdre moins de temps."],
   ["skool", "La communauté Skool", "Du monde qui veut lancer sa business, comme toi."],
-  ["garantie", "La garantie 30 jours", `Fais les modules 1 à 5 et contacte au moins 100 clients potentiels en 30 jours. Pas de client signé ? Je te rembourse tes ${PRICE} $ au complet.`],
+  ["garantie", "La garantie 30 jours", `Fais les modules 1 à 5 et contacte au moins 100 clients potentiels en 30 jours. Pas de client signé ? Je te rembourse tes ${prix} $ au complet.`],
 ];
 
-export const faq = [
+/** `actif` = offre Black Friday en cours. Après, la question « Pourquoi juste 87 $ ? » disparaît. */
+export const faq = (actif: boolean, prix: number) => [
   [
     "Qu'est-ce qui est inclus ?",
     "Les 8 modules vidéo, le Kit Copier-Coller, les 25 scripts, les automatisations IA et la communauté Skool. C'est préenregistré : y'a pas d'appels de coaching.",
@@ -36,12 +37,16 @@ export const faq = [
   ],
   [
     "Est-ce que c'est garanti que je vais faire de l'argent ?",
-    `Non. Personne peut te garantir ça. Ça dépend de ton travail, de ton coin, de ton service et de la demande. Ce que je garantis, c'est le remboursement de tes ${PRICE} $ si tu remplis les conditions de la garantie sans signer ton premier client.`,
+    `Non. Personne peut te garantir ça. Ça dépend de ton travail, de ton coin, de ton service et de la demande. Ce que je garantis, c'est le remboursement de tes ${prix} $ si tu remplis les conditions de la garantie sans signer ton premier client.`,
   ],
-  [
-    `Pourquoi juste ${PRICE} $ ?`,
-    `C'est le prix du ${OFFER_LABEL}, pour un programme préenregistré, sans appels de coaching. L'offre finit le ${OFFER_END_TEXT}.`,
-  ],
+  ...(actif
+    ? [
+        [
+          `Pourquoi juste ${prix} $ ?`,
+          `C'est le prix du ${OFFER_LABEL}, pour un programme préenregistré, sans appels de coaching. L'offre finit le ${OFFER_END_TEXT}.`,
+        ],
+      ]
+    : []),
 ];
 
 /**
@@ -63,9 +68,9 @@ export const TEMOIGNAGE_SOURCE = "Message reçu par Thomas sur Instagram";
 export const RESULTATS_NON_TYPIQUES = "Ces résultats ne sont pas typiques. Ton résultat dépend de ton travail, de ton coin et de ton service.";
 
 /** Question de plus sur /ebook/merci. */
-export const faqMerci = [
+export const faqMerci = (prix: number) => [
   [
     "Est-ce que le coaching est inclus ?",
-    `Non. À ${PRICE} $, t'as les 8 modules préenregistrés, sans appels de coaching. Le programme avec coaching 1-on-1 est une offre séparée, à ${PRICE_COACHING_TXT}.`,
+    `Non. À ${prix} $, t'as les 8 modules préenregistrés, sans appels de coaching. Le programme avec coaching 1-on-1 est une offre séparée, à ${PRICE_COACHING_TXT}.`,
   ],
 ];

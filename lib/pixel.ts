@@ -1,5 +1,4 @@
 /** Pixel Meta. Rien ne charge si NEXT_PUBLIC_META_PIXEL_ID est vide. */
-import { PRICE } from "@/lib/config";
 import { normalizePhone } from "@/lib/lead";
 import { readLead } from "@/lib/savedLead";
 
@@ -82,7 +81,8 @@ export function track(
   else fbq("track", event, params);
 }
 
-export const trackView = () => track("ViewContent", { value: PRICE, currency: "CAD" });
-export const trackCheckout = () => track("InitiateCheckout", { value: PRICE, currency: "CAD" });
-export const trackAddPayment = () => track("AddPaymentInfo", { value: PRICE, currency: "CAD" });
+/** `value` = le prix courant (87 $ ou 197 $), ou le total avec la séance pour AddPaymentInfo. */
+export const trackView = (value: number) => track("ViewContent", { value, currency: "CAD" });
+export const trackCheckout = (value: number) => track("InitiateCheckout", { value, currency: "CAD" });
+export const trackAddPayment = (value: number) => track("AddPaymentInfo", { value, currency: "CAD" });
 

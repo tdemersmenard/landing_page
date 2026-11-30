@@ -1,10 +1,12 @@
 "use client";
 
 import { type FormEvent, useEffect, useRef, useState } from "react";
+import { Cadeau } from "@/components/Cadeau";
 import { Consent } from "@/components/Consent";
 import { Field } from "@/components/Field";
 import { readAttribution } from "@/lib/attribution";
-import { CURRENCY, PRICE, PRICE_CENTS } from "@/lib/config";
+import { useOffre } from "@/lib/clock";
+import { BUMP, CURRENCY } from "@/lib/config";
 import { type Champ, CHAMPS, type Erreurs, isValid, validate } from "@/lib/lead";
 import { trackAddPayment, trackCheckout } from "@/lib/pixel";
 import { readLead, readReference, saveLead, saveReference } from "@/lib/savedLead";
@@ -52,7 +54,11 @@ type ExpressEvent = {
   paymentFailed?: (o: object) => void;
 };
 type StripeElement = { mount(el: HTMLElement): void; destroy(): void; on(event: string, cb: (e: ExpressEvent) => void): void };
-type StripeElements = { create(type: string, o?: object): StripeElement; submit(): Promise<{ error?: StripeError }> };
+type StripeElements = {
+  create(type: string, o?: object): StripeElement;
+  submit(): Promise<{ error?: StripeError }>;
+  update(o: object): void;
+};
 type StripeJs = {
   elements(o: object): StripeElements;
   confirmPayment(o: object): Promise<{ error?: StripeError }>;
@@ -107,10 +113,19 @@ const appearance = {
 
 const ERREUR = "Le paiement n'a pas passé. Vérifie tes infos ou essaie une autre carte.";
 
-type Infos = { source: "form" | "express"; prenom: string; email: string; telephone: string };
+type Infos = { source: "form" | "express"; prenom: string; email: string; telephone: string; bump: boolean };
 
-/** Crée le PaymentIntent côté serveur (montant fixé là-bas). */
-async function creerIntent(infos: Infos): Promise<{ clientSecret?: string; erreurs?: Erreurs; error?: string }> {
+const prixChange = (cents: number) =>
+  `Le prix vient de changer : le total est maintenant de ${money(cents / 100)}. Vérifie, puis clique encore sur Payer.`;
+
+/**
+ * Crée le PaymentIntent côté serveur : le montant y est calculé (prix courant + séance si cochée).
+ * `attendu` = le total affiché, en cents. S'il diffère du montant du serveur, rien n'est confirmé.
+ */
+async function creerIntent(
+  infos: Infos,
+  attendu: number,
+): Promise<{ clientSecret?: string; erreurs?: Erreurs; error?: string; montant?: number }> {
   try {
     const res = await fetch("/api/paiement/intent", {
       method: "POST",
@@ -118,7 +133,10 @@ async function creerIntent(infos: Infos): Promise<{ clientSecret?: string; erreu
       body: JSON.stringify({ ...infos, reference: readReference(), utm_content: readAttribution().utm_content ?? "" }),
     });
     const body = await res.json();
-    if (res.ok && body.clientSecret) return { clientSecret: body.clientSecret };
+    if (res.ok && body.clientSecret) {
+      if (body.amount !== attendu) return { error: prixChange(body.amount), montant: body.amount };
+      return { clientSecret: body.clientSecret };
+    }
     if (body.erreurs && Object.keys(body.erreurs).length) return { erreurs: body.erreurs };
     return { error: body.error ?? ERREUR };
   } catch {
@@ -141,6 +159,17 @@ export function PaiementForm() {
   const [erreurs, setErreurs] = useState<Erreurs>({});
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
+  const [bump, setBump] = useState(false);
+  const { prix } = useOffre();
+  const total = prix + (bump ? BUMP.prix : 0);
+  // Lu par le bouton Apple Pay / Google Pay, créé une seule fois.
+  const courant = useRef({ bump, cents: total * 100 });
+  courant.current = { bump, cents: total * 100 };
+
+  // Le total affiché par Stripe (Apple Pay, Google Pay) suit la case cochée et la fin de l'offre.
+  useEffect(() => {
+    elements.current?.update({ amount: total * 100 });
+  }, [total, pret]);
 
   // Avant le PageView du pixel (les effets des enfants passent avant ceux du layout) : retire les infos de l'URL.
   useEffect(() => {
@@ -159,7 +188,7 @@ export function PaiementForm() {
     const email = String(data.get("email") ?? "").trim();
     if (!isValid.email(email)) return;
     panierEnvoye.current = true;
-    if (unePrSession("checkout_suivi")) trackCheckout();
+    if (unePrSession("checkout_suivi")) trackCheckout(prix);
     if (!unePrSession("panier_envoye")) return;
     void sendLead({
       type: "achat_commence",
@@ -182,7 +211,7 @@ export function PaiementForm() {
         const s = window.Stripe(PK, { locale: "fr-CA" });
         const els = s.elements({
           mode: "payment",
-          amount: PRICE_CENTS,
+          amount: courant.current.cents,
           currency: CURRENCY,
           excludedPaymentMethodTypes: ["affirm", "klarna"], // Comme le PaymentIntent.
           appearance,
@@ -217,7 +246,8 @@ export function PaiementForm() {
             prenom: (b.name ?? "").trim().split(/\s+/)[0] ?? "",
             email: b.email ?? "",
             telephone: b.phone ?? "",
-          });
+            bump: courant.current.bump,
+          }, courant.current.cents);
           if (!r.clientSecret) {
             e.paymentFailed?.({ reason: "fail" });
             return setMessage(r.error ?? ERREUR);
@@ -238,7 +268,7 @@ export function PaiementForm() {
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (busy || !stripe.current || !elements.current) return;
-    if (unePrSession("add_payment_suivi")) trackAddPayment();
+    if (unePrSession("add_payment_suivi")) trackAddPayment(total);
     setMessage("");
     const form = e.currentTarget;
     const data = new FormData(form);
@@ -261,9 +291,10 @@ export function PaiementForm() {
     if (!champsOk || carte) return setBusy(false);
 
     saveLead({ ...infos, consentement: data.get("consentement") === "on" });
-    const r = await creerIntent({ source: "form", ...infos });
+    const r = await creerIntent({ source: "form", ...infos, bump }, total * 100);
     if (!r.clientSecret) {
       setBusy(false);
+      if (r.montant) elements.current.update({ amount: r.montant });
       if (r.erreurs) return void show(r.erreurs);
       return setMessage(r.error ?? ERREUR);
     }
@@ -334,7 +365,9 @@ export function PaiementForm() {
       </div>
       <div ref={paymentBox} className="min-h-[12rem]" aria-busy={!pret} />
 
-      <div className="mt-2 rounded-2xl border border-accent/40 bg-[#0f2418] px-4 py-3 text-[0.95rem] leading-snug">
+      <Cadeau complet className="mt-2" />
+
+      <div className="rounded-2xl border border-accent/40 bg-[#0f2418] px-4 py-3 text-[0.95rem] leading-snug">
         <p>
           <strong>
             <span aria-hidden="true" className="text-accent">
@@ -342,12 +375,27 @@ export function PaiementForm() {
             </span>
             {t("Garantie 30 jours :")}
           </strong>{" "}
-          {t(`fais les modules 1 à 5 et contacte au moins 100 clients potentiels. Pas de client signé ? Je te rembourse tes ${PRICE} $ au complet.`)}{" "}
+          {t(`fais les modules 1 à 5 et contacte au moins 100 clients potentiels. Pas de client signé ? Je te rembourse tes ${prix} $ au complet.`)}{" "}
           <a href="/remboursement" className="text-sm whitespace-nowrap underline underline-offset-4">
             Conditions
           </a>
         </p>
       </div>
+
+      {/* Order bump : jamais coché d'avance. */}
+      <label className="flex cursor-pointer gap-3 rounded-2xl border-2 border-dashed border-[#6b7f73] px-4 py-3 leading-snug has-[:checked]:border-accent has-[:checked]:bg-[#0f2418]">
+        <input
+          type="checkbox"
+          name="bump"
+          checked={bump}
+          onChange={(e) => setBump(e.currentTarget.checked)}
+          className="mt-0.5 size-5 shrink-0 accent-accent"
+        />
+        <span>
+          <strong>{t(`${BUMP.titre} (+${BUMP.prix} $)`)}</strong>
+          <span className="mt-1 block text-[0.95rem] text-doux">{t(`« ${BUMP.texte} »`)}</span>
+        </span>
+      </label>
 
       {/* Juste au-dessus du bouton, pour qu'on la voie sans chercher. */}
       <p
@@ -358,7 +406,7 @@ export function PaiementForm() {
         {message}
       </p>
       <button type="submit" disabled={busy || !pret || !emailOk} aria-describedby="paiement-erreur" className="btn w-full">
-        {busy ? "Un instant…" : `Payer ${money(PRICE)} et accéder au programme`}
+        {busy ? "Un instant…" : `Payer ${money(total)} et accéder au programme`}
       </button>
       <p className="text-center text-sm leading-snug text-doux">
         Paiement sécurisé par Stripe. Ton accès arrive par courriel tout de suite après le paiement.

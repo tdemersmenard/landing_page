@@ -1,6 +1,6 @@
 // Faire valider par un avocat.
 import { LegalPage } from "@/components/LegalPage";
-import { BRAND, CONTACT_EMAIL, LEGAL, OFFER_END_TEXT, OFFER_LABEL, PRICE, SKOOL_COURSE } from "@/lib/config";
+import { BRAND, BUMP, CONTACT_EMAIL, LEGAL, OFFER_END_TEXT, OFFER_LABEL, PRICE, PRICE_APRES, SKOOL_COURSE } from "@/lib/config";
 import { pageMeta } from "@/lib/meta";
 
 export const metadata = pageMeta({
@@ -30,7 +30,9 @@ export default function Conditions() {
         ],
         [
           "Le prix et le paiement",
-          `Le prix du ${OFFER_LABEL} est de ${PRICE} $ CAD, paiement unique, jusqu'au ${OFFER_END_TEXT}. Le paiement se fait sur ce site, par l'entremise de Stripe, en dollars canadiens. Le total à payer, taxes comprises s'il y a lieu, est affiché avant que tu confirmes.`,
+          `Le prix du ${OFFER_LABEL} est de ${PRICE} $ CAD, paiement unique, jusqu'au ${OFFER_END_TEXT}. Après cette date, le prix est de ${PRICE_APRES} $ CAD.`,
+          `En option, au moment du paiement : une séance de lancement 1-on-1 de 45 minutes en vidéo, pour ${BUMP.prix} $ CAD de plus. Elle n'est jamais cochée d'avance.`,
+          `Le paiement se fait sur ce site, par l'entremise de Stripe, en dollars canadiens. Le total à payer, taxes comprises s'il y a lieu, est affiché avant que tu confirmes.`,
         ],
         [
           "Ton accès",

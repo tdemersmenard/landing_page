@@ -5,7 +5,9 @@
 - Promesse : « Lance ta business de service et signe ton premier client en 30 jours. Sinon, t'es remboursé. »
 - Offre Black Friday : le programme (8 modules préenregistrés) à 87 $ CAD, sans coaching.
 - Le prix 87 $ doit être L'ÉLÉMENT LE PLUS VISIBLE de la page. Seul prix barré permis : le programme avec coaching 1-on-1 (1 500 $), TOUJOURS avec la mention « avec coaching 1-on-1 ».
-- Fin de l'offre (Black Friday prolongé) : dimanche 6 décembre 2026, 23 h 59, heure de l'Est (America/Toronto). Après, les boutons d'achat se désactivent.
+- Fin de l'offre (Black Friday prolongé) : dimanche 6 décembre 2026, 23 h 59 min 59 s, heure de l'Est (America/Toronto). Après, le prix passe VRAIMENT à 197 $ partout (affichage et montant facturé, décidé côté serveur dans lib/offre.ts) et les mentions Black Friday disparaissent. Test en local : PRICE_DATE_OVERRIDE.
+- Cadeau (vrai) : audit vidéo perso, réservé aux 20 premiers acheteurs avant la fin de l'offre. Places comptées sur les vraies ventes Stripe (/api/places, lib/cadeau.ts). Jamais de faux compteur.
+- Order bump sur /paiement : séance de lancement 1-on-1 de 45 min, +47 $, jamais cochée d'avance. Montant calculé côté serveur. metadata.order_bump et champ « bump » envoyé à Make.
 - Inclus à 87 $ : les 8 modules vidéo, le Kit Copier-Coller (soumission, contrat, facture, flyer, annonce Marketplace), les 25 scripts qui signent, les automatisations IA prêtes à installer, la communauté Skool.
 - Pas d'appels de coaching dans l'offre à 87 $.
 - Garantie : « Fais les modules 1 à 5 et contacte au moins 100 clients potentiels dans les 30 jours. Si t'as pas signé ton premier client, je te rembourse tes 87 $ au complet. »
@@ -15,7 +17,7 @@
 - Pubs froides (Meta) → /ebook → /ebook/merci (offre à 87 $) → /paiement → /merci-achat.
 - Trafic chaud (Instagram, TikTok, lien en bio, relances) → / (page de vente à 87 $) → /paiement → /merci-achat.
 - Pas de retargeting pour l'instant.
-- Le paiement se fait sur le site, à /paiement : Stripe Payment Element + Apple Pay / Google Pay, 87 $ CAD fixé côté serveur. Le webhook Stripe (/api/stripe-webhook) envoie « achat_complete » à Make, qui envoie l'accès Skool par courriel.
+- Le paiement se fait sur le site, à /paiement : Stripe Payment Element + Apple Pay / Google Pay, montant (87 $ ou 197 $, + 47 $ si séance) fixé côté serveur. Pas d'Affirm ni de Klarna. Le webhook Stripe (/api/stripe-webhook) envoie « achat_complete » à Make, qui envoie l'accès Skool par courriel.
 - Après l'achat : un appel « Plan de match » de 20 minutes (PLAN_DE_MATCH_URL, Calendly), puis le coaching à 1 500 $. Le 87 $ est crédité si la personne monte dans les 14 jours (crédit appliqué à la main).
 - Règle : une page = une action. /ebook ne mentionne jamais le prix, le Black Friday ni le compte à rebours, et n'a aucun lien vers la page de vente.
 - Toutes les valeurs (prix, nom, liens, infos légales, garantie) sont dans lib/config.ts. Aucune valeur écrite en dur dans les pages.

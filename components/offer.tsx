@@ -1,16 +1,15 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useRemaining } from "@/lib/clock";
-import { OFFER_LABEL, PRICE, PRICE_COACHING_TXT } from "@/lib/config";
+import { useOffre, useOffreActive, useRemaining } from "@/lib/clock";
+import { OFFER_LABEL, PRICE_COACHING_TXT } from "@/lib/config";
 import { money, t } from "@/lib/text";
 
-export const CTA = `J'embarque à ${money(PRICE)}`;
 const coaching = t(PRICE_COACHING_TXT);
 
-export function Countdown() {
+/** « 06 j 21 h 47 min 02 s » (ou « -- » avant que le navigateur prenne le relais). */
+export function Minuterie() {
   const s = useRemaining();
-  if (s === 0) return <p className="font-bold">{`${OFFER_LABEL} : offre terminée`}</p>;
   const parts: [string, number | null][] = [
     ["j", s && Math.floor(s / 86400)],
     ["h", s && Math.floor(s / 3600) % 24],
@@ -18,25 +17,52 @@ export function Countdown() {
     ["s", s && s % 60],
   ];
   return (
+    <span role="timer" className="inline-block font-extrabold whitespace-nowrap tabular-nums">
+      {parts.map(([unit, v]) => `${v === null ? "--" : String(v).padStart(2, "0")} ${unit}`).join(" ")}
+    </span>
+  );
+}
+
+/** Compte à rebours de l'offre. Disparaît (avec la mention Black Friday) une fois l'offre finie. */
+export function Countdown() {
+  if (!useOffreActive()) return null;
+  return (
     <p className="font-semibold">
       {`${OFFER_LABEL} : finit dans `}
-      <span role="timer" className="inline-block font-extrabold whitespace-nowrap tabular-nums">
-        {parts.map(([unit, v]) => `${v === null ? "--" : String(v).padStart(2, "0")} ${unit}`).join(" ")}
-      </span>
+      <Minuterie />
     </p>
+  );
+}
+
+/** Bandeau du haut avec le compte à rebours. Rien après la fin de l'offre. */
+export function BandeauOffre() {
+  if (!useOffreActive()) return null;
+  return (
+    <div className="border-b border-trait bg-[#0f2418] px-4 py-2 text-center text-[0.95rem]">
+      <Countdown />
+    </div>
   );
 }
 
 /** Affiche son contenu seulement pendant l'offre. */
 export function DuringOffer({ children, after = null }: { children: React.ReactNode; after?: React.ReactNode }) {
-  return useRemaining() === 0 ? after : children;
+  return useOffreActive() ? children : after;
 }
 
-export const Prix = ({ className = "" }: { className?: string }) => (
-  <span role="img" aria-label={`${PRICE} dollars canadiens`} className={`chiffre inline-block ${className}`}>
-    {money(PRICE)}
-  </span>
-);
+/** Le prix courant du programme : 87 $ pendant l'offre, 197 $ après. */
+export function Prix({ className = "" }: { className?: string }) {
+  const { prix } = useOffre();
+  return (
+    <span role="img" aria-label={`${prix} dollars canadiens`} className={`chiffre inline-block ${className}`}>
+      {money(prix)}
+    </span>
+  );
+}
+
+/** Texte du bouton d'achat : « J'embarque à 87 $ ». */
+export function CtaTexte() {
+  return <>{`J'embarque à ${money(useOffre().prix)}`}</>;
+}
 
 /** Le prix barré ne sort jamais sans « avec coaching 1-on-1 ». */
 const Barre = () => (
@@ -57,13 +83,10 @@ export function Ancrage({
   note?: boolean;
   devise?: boolean;
 }) {
+  const { actif, prix } = useOffre();
   return (
     <div>
-      {etiquette && (
-        <DuringOffer>
-          <p className="etiquette">{OFFER_LABEL}</p>
-        </DuringOffer>
-      )}
+      {etiquette && actif && <p className="etiquette">{OFFER_LABEL}</p>}
       <p className="text-doux">
         Le programme <Barre />
       </p>
@@ -74,32 +97,26 @@ export function Ancrage({
       </p>
       {note && (
         <p className="mt-4 text-sm leading-snug text-doux">
-          {t(`Préenregistré, sans appels de coaching. Un seul paiement : ${PRICE} $ CAD.`)}
+          {t(`Préenregistré, sans appels de coaching. Un seul paiement : ${prix} $ CAD.`)}
         </p>
       )}
     </div>
   );
 }
 
-/** Lien simple vers /paiement. Après la fin de l'offre : bouton désactivé. */
+/** Lien vers /paiement. Le texte par défaut suit le prix courant. */
 export function BuyButton({
   children,
   className = "",
   href = "/paiement",
 }: {
-  children: React.ReactNode;
+  children?: React.ReactNode;
   className?: string;
   href?: string;
 }) {
-  if (useRemaining() === 0)
-    return (
-      <button type="button" disabled className={`btn ${className}`}>
-        Offre terminée
-      </button>
-    );
   return (
     <a href={href} className={`btn ${className}`}>
-      {children}
+      {children ?? <CtaTexte />}
     </a>
   );
 }
@@ -117,6 +134,7 @@ function Compact({ s }: { s: number }) {
 export function StickyBar({ heroId }: { heroId: string }) {
   const [show, setShow] = useState(false);
   const s = useRemaining();
+  const { actif } = useOffre();
   useEffect(() => {
     const hero = document.getElementById(heroId);
     if (!hero) return;
@@ -125,22 +143,24 @@ export function StickyBar({ heroId }: { heroId: string }) {
     return () => io.disconnect();
   }, [heroId]);
 
-  if (!s) return null; // Offre terminée (0) ou pas encore calculée (null) : pas de barre.
+  if (s === null) return null; // Pas encore calculé.
 
   return (
     <div
       hidden={!show}
       role="region"
       className="fixed inset-x-0 bottom-0 z-40 border-t border-trait bg-nuit pb-[env(safe-area-inset-bottom)] text-clair md:hidden"
-      aria-label={`Offre ${OFFER_LABEL}`}
+      aria-label={actif ? `Offre ${OFFER_LABEL}` : "Rejoindre le programme"}
     >
       <div className="wrap flex items-center justify-between gap-3 py-2.5">
         <p className="flex min-w-0 items-baseline gap-2 leading-none">
           <Prix className="text-3xl" />
-          <span className="truncate text-xs text-doux">
-            {"· finit dans "}
-            <Compact s={s} />
-          </span>
+          {actif && s > 0 && (
+            <span className="truncate text-xs text-doux">
+              {"· finit dans "}
+              <Compact s={s} />
+            </span>
+          )}
         </p>
         <BuyButton className="shrink-0 !px-5 !py-3 !text-base">J&apos;embarque</BuyButton>
       </div>

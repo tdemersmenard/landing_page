@@ -1,20 +1,35 @@
 import Image from "next/image";
 import { Footer } from "@/components/Footer";
-import { Ancrage, BuyButton, Countdown, CTA as cta, DuringOffer, StickyBar } from "@/components/offer";
+import { Cadeau } from "@/components/Cadeau";
+import { Ancrage, BandeauOffre, BuyButton, DuringOffer, StickyBar } from "@/components/offer";
 import { Proofs } from "@/components/Proofs";
 import { Temoignages } from "@/components/Temoignage";
 import { TrackView } from "@/components/TrackView";
 import { offreGrille, Vsl } from "@/components/Vsl";
-import { BRAND, EBOOK_TITLE, OFFER_END_TEXT, OFFER_LABEL, PRICE, SKOOL_MEMBERS, VIDEO_URL } from "@/lib/config";
+import { BRAND, EBOOK_TITLE, OFFER_END_TEXT, OFFER_LABEL, SKOOL_MEMBERS, VIDEO_URL } from "@/lib/config";
 import { faq, included, modules } from "@/lib/content";
 import { pageMeta } from "@/lib/meta";
+import { offreActive, prixA } from "@/lib/offre";
 import { t } from "@/lib/text";
 
-export const metadata = pageMeta({
-  title: `${BRAND} : les 8 modules à ${PRICE} $ (${OFFER_LABEL})`,
-  description: `${OFFER_LABEL} : lance ta business de service avec ${BRAND}, 8 modules vidéo à ${PRICE} $ CAD jusqu'au ${OFFER_END_TEXT}.`,
-  path: "/",
-});
+/** Titre et description suivent l'offre : plus de « Black Friday » après la date limite. */
+export function generateMetadata() {
+  const actif = offreActive();
+  const prix = prixA(actif);
+  return pageMeta(
+    actif
+      ? {
+          title: `${BRAND} : les 8 modules à ${prix} $ (${OFFER_LABEL})`,
+          description: `${OFFER_LABEL} : lance ta business de service avec ${BRAND}, 8 modules vidéo à ${prix} $ CAD jusqu'au ${OFFER_END_TEXT}.`,
+          path: "/",
+        }
+      : {
+          title: `${BRAND} : les 8 modules à ${prix} $`,
+          description: `Lance ta business de service avec ${BRAND} : 8 modules vidéo à ${prix} $ CAD.`,
+          path: "/",
+        },
+  );
+}
 
 const chiffres = [
   ["Près de 100 000 $", "de ventes en un été, avant dépenses (mon résultat)"],
@@ -53,30 +68,33 @@ const Entete = ({ etiquette, titre, sous }: { etiquette: string; titre: string; 
 
 const Cta = () => (
   <div className="mt-10 text-center">
-    <BuyButton className="w-full sm:w-auto sm:!px-12">{cta}</BuyButton>
+    <BuyButton className="w-full sm:w-auto sm:!px-12" />
   </div>
 );
 
 export default function Page() {
+  const actif = offreActive();
+  const prix = prixA(actif);
+  const inclus = included(prix);
   return (
     <>
       <TrackView />
       <div>
-        <div className="border-b border-trait bg-[#0f2418] px-4 py-2 text-center text-[0.95rem]">
-          <Countdown />
-        </div>
+        <BandeauOffre />
 
         <main>
           <section id="hero" className="keo-haut">
             <div className="wrap pt-8 pb-12 text-center lg:pt-12 lg:pb-16">
               <Profil className="mx-auto w-fit" />
-              <DuringOffer>
-                <p className="mt-5 inline-flex items-center gap-2 rounded-full border border-trait bg-panneau px-3 py-1 text-xs font-bold">
-                  <span aria-hidden="true" className="size-2 rounded-full bg-accent" />
-                  {OFFER_LABEL}
-                  <span className="text-doux">{BRAND}</span>
-                </p>
-              </DuringOffer>
+              {actif && (
+                <DuringOffer>
+                  <p className="mt-5 inline-flex items-center gap-2 rounded-full border border-trait bg-panneau px-3 py-1 text-xs font-bold">
+                    <span aria-hidden="true" className="size-2 rounded-full bg-accent" />
+                    {OFFER_LABEL}
+                    <span className="text-doux">{BRAND}</span>
+                  </p>
+                </DuringOffer>
+              )}
               <h1 className="large mx-auto mt-4 max-w-3xl text-[clamp(2rem,5vw,3.4rem)] leading-[1.08]">
                 {t("Lance ta business de service et signe ton ")}
                 premier client en 30 jours
@@ -99,7 +117,7 @@ export default function Page() {
                     <span className="etiquette-verte">Ce qui est inclus</span>
                   </p>
                   <ul className="mt-4 divide-y divide-trait">
-                    {included.map(([id, titre]) => (
+                    {inclus.map(([id, titre]) => (
                       <li key={id} className="flex items-center justify-between gap-3 py-2.5 text-[0.95rem] leading-snug font-semibold">
                         {titre}
                         <span className="inclus">Inclus</span>
@@ -109,7 +127,8 @@ export default function Page() {
                   <div className="mt-5 border-t border-trait pt-5">
                     <Ancrage etiquette note taille="text-[min(28vw,7.5rem)]" />
                   </div>
-                  <BuyButton className="mt-6 w-full">{cta}</BuyButton>
+                  <Cadeau className="mt-4" />
+                  <BuyButton className="mt-6 w-full" />
                 </div>
               </div>
 
@@ -129,7 +148,7 @@ export default function Page() {
           <section className="section wrap">
             <Entete etiquette="Inclus" titre={`Ce que tu débloques dans ${BRAND}`} sous="Tout s'ouvre dès ton inscription." />
             <ul className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {included.map(([id, titre, texte]) => (
+              {inclus.map(([id, titre, texte]) => (
                 <li key={id} id={id === "garantie" ? "garantie" : undefined} className="carte overflow-hidden">
                   <Image
                     src={`/inclus/${id}.webp`}
@@ -222,7 +241,7 @@ export default function Page() {
           <section className="section wrap !max-w-3xl">
             <Entete etiquette="Questions" titre="Tes questions" />
             <div className="mt-10 space-y-3">
-              {faq.map(([q, a]) => (
+              {faq(actif, prix).map(([q, a]) => (
                 <details key={q} className="carte px-5 sm:px-6">
                   <summary className="flex items-center justify-between gap-4 py-5 font-bold">
                     {t(q)}
@@ -241,7 +260,7 @@ export default function Page() {
               <p className="etiquette-verte">Démarrer</p>
               <h2 className="titre mt-4">{`${BRAND}, au complet`}</h2>
               <ul className="mt-6 divide-y divide-trait border-y border-trait text-left">
-                {included.map(([id, x]) => (
+                {inclus.map(([id, x]) => (
                   <li key={id} className="flex items-center gap-3 py-3 leading-snug font-semibold">
                     <span aria-hidden="true" className="text-accent">
                       ✓
@@ -253,7 +272,7 @@ export default function Page() {
               <div className="mt-6">
                 <Ancrage note taille="text-[min(30vw,9rem)]" />
               </div>
-              <BuyButton className="mt-7 w-full">{cta}</BuyButton>
+              <BuyButton className="mt-7 w-full" />
             </div>
           </section>
 

@@ -40,6 +40,7 @@ export async function POST(request: Request) {
         reference: m.reference ?? "",
         payment_intent_id: pi.id,
         date: new Date(event.created * 1000).toISOString(),
+        bump: m.order_bump === "oui" ? "oui" : "non", // Séance de lancement 1-on-1 (+47 $) cochée.
       },
       WEBHOOK_TIMEOUT_MS,
     );

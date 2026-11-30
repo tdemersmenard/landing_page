@@ -1,9 +1,9 @@
-import { useSyncExternalStore } from "react";
-import { OFFER_END } from "@/lib/config";
+"use client";
 
-const END = new Date(OFFER_END).getTime();
+import { createContext, createElement, useContext, useSyncExternalStore } from "react";
+import { END, maintenant, offreActive, prixA } from "@/lib/offre";
 
-// Une seule horloge partagée par le compte à rebours et tous les boutons.
+// Une seule horloge partagée par le compte à rebours, les prix et tous les boutons.
 const listeners = new Set<() => void>();
 let timer: ReturnType<typeof setInterval> | undefined;
 function subscribe(cb: () => void) {
@@ -22,7 +22,24 @@ function subscribe(cb: () => void) {
 export function useRemaining(): number | null {
   return useSyncExternalStore<number | null>(
     subscribe,
-    () => Math.max(0, Math.ceil((END - Date.now()) / 1000)),
+    () => Math.max(0, Math.ceil((END - maintenant()) / 1000)),
     () => null,
   );
+}
+
+/** État de l'offre décidé par le serveur au moment du rendu (voir app/layout.tsx). Sert au premier affichage. */
+const ServeurActif = createContext(true);
+export const OffreProvider = ({ actif, children }: { actif: boolean; children: React.ReactNode }) =>
+  createElement(ServeurActif.Provider, { value: actif }, children);
+
+/** L'offre est-elle en cours ? Même réponse que le serveur au premier affichage, puis suit l'horloge. */
+export function useOffreActive(): boolean {
+  const serveur = useContext(ServeurActif);
+  return useSyncExternalStore(subscribe, () => offreActive(), () => serveur);
+}
+
+/** Prix affiché du programme : 87 $ pendant l'offre, 197 $ après. */
+export function useOffre() {
+  const actif = useOffreActive();
+  return { actif, prix: prixA(actif) };
 }

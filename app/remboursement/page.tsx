@@ -1,6 +1,6 @@
 // Faire valider par un avocat.
 import { LegalPage } from "@/components/LegalPage";
-import { BRAND, CONTACT_EMAIL, GARANTIE, PRICE } from "@/lib/config";
+import { BRAND, BUMP, CONTACT_EMAIL, GARANTIE, PRICE, PRICE_APRES } from "@/lib/config";
 import { pageMeta } from "@/lib/meta";
 
 export const metadata = pageMeta({
@@ -17,6 +17,7 @@ export default function Remboursement() {
         [
           "La garantie",
           `« Fais les modules 1 à 5 et contacte au moins 100 clients potentiels dans les 30 jours. Si t'as pas signé ton premier client, je te rembourse tes ${PRICE} $ au complet. »`,
+          `Si t'as acheté après la fin de l'offre, au prix de ${PRICE_APRES} $, la garantie te rembourse tes ${PRICE_APRES} $ au complet.`,
           `Les 30 jours commencent ${GARANTIE.debut}.`,
         ],
         [
@@ -31,7 +32,7 @@ export default function Remboursement() {
         ],
         [
           "Le montant et le délai",
-          `Si les conditions sont remplies, tu es remboursé au complet, sur le mode de paiement utilisé pour l'achat. Le paiement passe par Stripe, en dollars canadiens : on te rembourse ${PRICE} $ CAD. Délai de traitement : ${GARANTIE.delaiTraitement}.`,
+          `Si les conditions sont remplies, tu es remboursé au complet, sur le mode de paiement utilisé pour l'achat. Le paiement passe par Stripe, en dollars canadiens : on te rembourse le prix payé pour le programme (${PRICE} $ CAD, ou ${PRICE_APRES} $ CAD après la fin de l'offre). [À décider : la séance de lancement 1-on-1 (${BUMP.prix} $), si tu l'as prise, est-elle remboursée elle aussi ?] Délai de traitement : ${GARANTIE.delaiTraitement}.`,
         ],
         [
           "Tes droits",
