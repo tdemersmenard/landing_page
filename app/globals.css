@@ -192,3 +192,20 @@
     transform: rotate(45deg);
   }
 }
+
+/* Les blocs apparaissent en glissant au défilement. CSS seulement : sans support ou avec « réduire les animations », tout est visible tout de suite. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .apparait {
+      animation: apparait linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 35%;
+    }
+  }
+}
+@keyframes apparait {
+  from {
+    opacity: 0;
+    transform: translateY(1.5rem);
+  }
+}

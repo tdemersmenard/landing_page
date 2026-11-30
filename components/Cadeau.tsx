@@ -34,7 +34,7 @@ export function Cadeau({ complet = false, className = "" }: { complet?: boolean;
   if (!actif || places === undefined || places === 0) return null;
 
   return (
-    <div className={`rounded-2xl border-2 border-[#e0b84f]/70 bg-[#e0b84f]/10 px-4 py-3 text-left text-[0.95rem] leading-snug ${className}`}>
+    <div className={`rounded-2xl border-2 border-[#e0b84f]/70 bg-[#e0b84f]/10 px-4 py-3 text-left text-sm leading-snug sm:text-[0.95rem] ${className}`}>
       <p>
         <strong>{t(`🎁 ${CADEAU.titre}${complet ? " :" : "."}`)}</strong>{" "}
         {complet ? t(`${CADEAU.texte} ${CADEAU.limite}`) : t(CADEAU.limite)}

@@ -367,7 +367,7 @@ export function PaiementForm() {
 
       <Cadeau complet className="mt-2" />
 
-      <div className="rounded-2xl border border-accent/40 bg-[#0f2418] px-4 py-3 text-[0.95rem] leading-snug">
+      <div className="rounded-2xl border border-accent/40 bg-[#0f2418] px-4 py-3 text-sm leading-snug sm:text-[0.95rem]">
         <p>
           <strong>
             <span aria-hidden="true" className="text-accent">
@@ -376,7 +376,7 @@ export function PaiementForm() {
             {t("Garantie 30 jours :")}
           </strong>{" "}
           {t(`fais les modules 1 à 5 et contacte au moins 100 clients potentiels. Pas de client signé ? Je te rembourse tes ${prix} $ au complet.`)}{" "}
-          <a href="/remboursement" className="text-sm whitespace-nowrap underline underline-offset-4">
+          <a href="/remboursement" className="whitespace-nowrap underline underline-offset-4">
             Conditions
           </a>
         </p>
@@ -393,7 +393,7 @@ export function PaiementForm() {
         />
         <span>
           <strong>{t(`${BUMP.titre} (+${BUMP.prix} $)`)}</strong>
-          <span className="mt-1 block text-[0.95rem] text-doux">{t(`« ${BUMP.texte} »`)}</span>
+          <span className="mt-1 block text-sm text-doux">{t(`« ${BUMP.texte} »`)}</span>
         </span>
       </label>
 

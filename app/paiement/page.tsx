@@ -1,5 +1,5 @@
 import { Footer } from "@/components/Footer";
-import { Ancrage, BandeauOffre, Countdown, Prix } from "@/components/offer";
+import { Ancrage, BandeauOffre, Prix } from "@/components/offer";
 import { PaiementForm } from "@/components/PaiementForm";
 import { Temoignages } from "@/components/Temoignage";
 import { BRAND } from "@/lib/config";
@@ -18,11 +18,12 @@ export function generateMetadata() {
 }
 
 /**
- * Mobile, de haut en bas : 1. titre + prix (compact)  2-3. infos, paiement, garantie, bouton  4. témoignages  5. récap.
- * Ordinateur : 1 et 5 à gauche, 2 à 4 à droite. Même contenu, placé par la grille (rien n'est dupliqué).
+ * Mobile, de haut en bas : 1. titre + prix (compact)  2. ce qui est inclus  3. témoignages  4. infos + paiement + bouton.
+ * On voit la valeur et la preuve avant le formulaire. Les blocs apparaissent en douceur au défilement.
+ * Ordinateur : 1 à 3 à gauche, le paiement à droite. Même contenu, placé par la grille (rien n'est dupliqué).
  */
 export default function Paiement() {
-  // La garantie est rappelée juste au-dessus du bouton Payer, pas dans le récap.
+  // La garantie est rappelée juste au-dessus du bouton Payer, pas dans la liste.
   const inclus = included(prixA(offreActive())).filter(([id]) => id !== "garantie");
   return (
     <>
@@ -30,7 +31,7 @@ export default function Paiement() {
       <main className="keo-haut">
         <div className="wrap !max-w-5xl pt-4 pb-14 lg:pt-12 lg:pb-20">
           {/* Après la date limite, la page reste ouverte : le prix passe à 197 $ (décidé par le serveur). */}
-          <div className="grid items-start gap-4 lg:grid-cols-[1fr_1.15fr] lg:grid-rows-[auto_1fr] lg:gap-6">
+          <div className="grid items-start gap-5 lg:grid-cols-[1fr_1.15fr] lg:grid-rows-[auto_auto_1fr] lg:gap-6">
             <header className="carte px-5 py-4 sm:p-7 lg:col-start-1 lg:row-start-1">
               <p className="etiquette-verte hidden lg:inline-flex">Ton achat</p>
               <div className="flex items-center justify-between gap-4 lg:block">
@@ -51,26 +52,27 @@ export default function Paiement() {
               </div>
             </header>
 
-            <section aria-label="Paiement" className="carte p-5 sm:p-7 lg:col-start-2 lg:row-span-2 lg:row-start-1">
-              <PaiementForm />
-              <Temoignages ids={["vitres", "vente3000"]} className="mt-6 border-t border-trait pt-6" />
-            </section>
-
-            <aside aria-label="Récapitulatif" className="carte p-5 sm:p-7 lg:sticky lg:top-6 lg:col-start-1 lg:row-start-2">
-              <p className="etiquette-verte">Ce qui est inclus</p>
-              <ul className="mt-4 divide-y divide-trait border-y border-trait">
+            <section aria-label="Ce qui est inclus" className="apparait px-1 lg:col-start-1 lg:row-start-2 lg:px-0">
+              <ul className="grid gap-2.5">
                 {inclus.map(([id, titre]) => (
-                  <li key={id} className="flex items-center justify-between gap-3 py-2.5 text-[0.95rem] leading-snug font-semibold">
+                  <li key={id} className="flex items-center gap-3 leading-snug font-semibold">
+                    <span aria-hidden="true" className="grid size-6 shrink-0 place-items-center rounded-full bg-[#2b7549] text-sm text-white">
+                      ✓
+                    </span>
                     {titre}
-                    <span className="inclus">Inclus</span>
                   </li>
                 ))}
               </ul>
-              <p className="mt-4 text-sm text-doux">Préenregistré, sans appels de coaching. Un seul paiement.</p>
-              <div className="mt-4 text-sm">
-                <Countdown />
-              </div>
-            </aside>
+              <p className="mt-3 text-sm text-doux">Préenregistré, sans appels de coaching. Accès tout de suite après le paiement.</p>
+            </section>
+
+            <section aria-label="Témoignages" className="apparait lg:col-start-1 lg:row-start-3">
+              <Temoignages ids={["vitres", "vente3000"]} />
+            </section>
+
+            <section aria-label="Paiement" className="apparait carte p-5 sm:p-7 lg:col-start-2 lg:row-span-3 lg:row-start-1">
+              <PaiementForm />
+            </section>
           </div>
         </div>
       </main>
