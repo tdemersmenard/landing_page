@@ -2,7 +2,9 @@ import { Cadeau } from "@/components/Cadeau";
 import { Footer } from "@/components/Footer";
 import { BandeauOffre, Prix } from "@/components/offer";
 import { PaiementForm } from "@/components/PaiementForm";
-import { BRAND } from "@/lib/config";
+import { redirect } from "next/navigation";
+import { APP_URL, BRAND, OFFRE } from "@/lib/config";
+import { lienRejoindre } from "@/lib/abonnement";
 import { pageMeta } from "@/lib/meta";
 import { offreActive, prixA } from "@/lib/offre";
 import { t } from "@/lib/text";
@@ -20,7 +22,18 @@ export function generateMetadata() {
  * Page simple : le titre + le prix, puis le formulaire (infos, paiement, garantie, séance, bouton).
  * La valeur et les témoignages sont déjà sur l'accueil et /ebook/merci, avant d'arriver ici.
  */
-export default function Paiement() {
+export default async function Paiement({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  // Après le Black Friday (NEXT_PUBLIC_OFFRE=abonnement) : les vieux liens vers /paiement
+  // mènent à l'abonnement, en gardant ?ref= et les UTM.
+  if (OFFRE === "abonnement") {
+    const p = new URLSearchParams();
+    for (const [k, v] of Object.entries(await searchParams)) if (typeof v === "string") p.set(k, v);
+    redirect(lienRejoindre(APP_URL, { recherche: p.toString() }));
+  }
   return (
     <>
       <BandeauOffre />

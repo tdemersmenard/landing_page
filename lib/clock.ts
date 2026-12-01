@@ -29,8 +29,25 @@ export function useRemaining(): number | null {
 
 /** État de l'offre décidé par le serveur au moment du rendu (voir app/layout.tsx). Sert au premier affichage. */
 const ServeurActif = createContext(true);
-export const OffreProvider = ({ actif, children }: { actif: boolean; children: React.ReactNode }) =>
-  createElement(ServeurActif.Provider, { value: actif }, children);
+/** Prix de l'abonnement en cents (lu chez Stripe par le serveur), seulement si NEXT_PUBLIC_OFFRE=abonnement. */
+const PrixMensuel = createContext<number | null>(null);
+export const OffreProvider = ({
+  actif,
+  prixMensuel = null,
+  children,
+}: {
+  actif: boolean;
+  prixMensuel?: number | null;
+  children: React.ReactNode;
+}) =>
+  createElement(
+    ServeurActif.Provider,
+    { value: actif },
+    createElement(PrixMensuel.Provider, { value: prixMensuel }, children),
+  );
+
+/** Abonnement (NEXT_PUBLIC_OFFRE=abonnement) : prix mensuel en cents, ou null s'il n'est pas connu. */
+export const usePrixMensuel = () => useContext(PrixMensuel);
 
 /** L'offre est-elle en cours ? Même réponse que le serveur au premier affichage, puis suit l'horloge. */
 export function useOffreActive(): boolean {

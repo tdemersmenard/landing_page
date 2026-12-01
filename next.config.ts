@@ -3,6 +3,8 @@ import type { NextConfig } from "next";
 
 const config: NextConfig = {
   devIndicators: false,
+  // Tests de bout en bout seulement (deux serveurs locaux en parallèle). Jamais défini sur Vercel.
+  ...(process.env.NEXT_DIST_DIR && !process.env.VERCEL ? { distDir: process.env.NEXT_DIST_DIR } : {}),
   turbopack: { root: path.resolve(".") },
   env: {
     // Test du prix après la date limite, en local seulement : jamais pris en compte sur Vercel.

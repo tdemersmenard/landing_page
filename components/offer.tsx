@@ -1,9 +1,20 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useOffre, useOffreActive, useRemaining } from "@/lib/clock";
-import { OFFER_LABEL, PRICE_COACHING_TXT } from "@/lib/config";
+import { useOffre, useOffreActive, usePrixMensuel, useRemaining } from "@/lib/clock";
+import { APP_URL, OFFER_LABEL, OFFRE, PRICE_COACHING_TXT } from "@/lib/config";
+import { lienRejoindre, prixMensuelTexte } from "@/lib/abonnement";
+import { readAttribution } from "@/lib/attribution";
+import { REF_COOKIE } from "@/lib/partenaire";
 import { money, t } from "@/lib/text";
+
+const ABONNEMENT = OFFRE === "abonnement";
+
+/** Code partenaire gardé dans le cookie tdm_ref (lib/partenaire.ts). */
+function refDuCookie(): string | null {
+  const m = document.cookie.match(new RegExp(`(?:^|;\\s*)${REF_COOKIE}=([^;]+)`));
+  return m ? decodeURIComponent(m[1]) : null;
+}
 
 const coaching = t(PRICE_COACHING_TXT);
 
@@ -52,6 +63,15 @@ export function DuringOffer({ children, after = null }: { children: React.ReactN
 /** Le prix courant du programme : 87 $ pendant l'offre, 197 $ après. */
 export function Prix({ className = "" }: { className?: string }) {
   const { prix } = useOffre();
+  const mensuel = prixMensuelTexte(usePrixMensuel());
+  if (ABONNEMENT) {
+    // Prix de Stripe seulement ; s'il n'est pas connu, on n'en invente pas.
+    return mensuel ? (
+      <span role="img" aria-label={mensuel.replace("$/mois", "dollars par mois")} className={`chiffre inline-block ${className}`}>
+        {mensuel}
+      </span>
+    ) : null;
+  }
   return (
     <span role="img" aria-label={`${prix} dollars canadiens`} className={`chiffre inline-block ${className}`}>
       {money(prix)}
@@ -61,7 +81,10 @@ export function Prix({ className = "" }: { className?: string }) {
 
 /** Texte du bouton d'achat : « J'embarque à 87 $ ». */
 export function CtaTexte() {
-  return <>{`J'embarque à ${money(useOffre().prix)}`}</>;
+  const { prix } = useOffre();
+  const mensuel = prixMensuelTexte(usePrixMensuel());
+  if (ABONNEMENT) return <>{mensuel ? `J'embarque à ${mensuel}` : "J'embarque"}</>;
+  return <>{`J'embarque à ${money(prix)}`}</>;
 }
 
 /** Le prix barré ne sort jamais sans « avec coaching 1-on-1 ». */
@@ -84,6 +107,22 @@ export function Ancrage({
   devise?: boolean;
 }) {
   const { actif, prix } = useOffre();
+  if (ABONNEMENT) {
+    return (
+      <div>
+        <p className="font-bold">{t("Accès complet à la plateforme Method TDM :")}</p>
+        <p className="mt-3">
+          <Prix className={taille} />
+          {devise && <span className="large ml-3 text-3xl">CAD</span>}
+        </p>
+        {note && (
+          <p className="mt-4 text-sm leading-snug text-doux">
+            {t("Abonnement mensuel, sans engagement : tu annules quand tu veux.")}
+          </p>
+        )}
+      </div>
+    );
+  }
   return (
     <div>
       {etiquette && actif && <p className="etiquette">{OFFER_LABEL}</p>}
@@ -114,8 +153,17 @@ export function BuyButton({
   className?: string;
   href?: string;
 }) {
+  // Abonnement : vers la page Rejoindre de la plateforme, avec ?ref= et les UTM (calculés dans
+  // le navigateur après l'affichage ; sans JavaScript, le lien mène quand même à Rejoindre).
+  const [cible, setCible] = useState(ABONNEMENT ? `${APP_URL}/rejoindre` : href);
+  useEffect(() => {
+    if (!ABONNEMENT) return;
+    setCible(
+      lienRejoindre(APP_URL, { recherche: location.search, ref: refDuCookie(), utm: readAttribution() }),
+    );
+  }, []);
   return (
-    <a href={href} className={`btn ${className}`}>
+    <a href={ABONNEMENT ? cible : href} className={`btn ${className}`}>
       {children ?? <CtaTexte />}
     </a>
   );

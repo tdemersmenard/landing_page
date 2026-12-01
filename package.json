@@ -6,9 +6,11 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "ebook:build": "node scripts/build-ebook.mjs"
+    "ebook:build": "node scripts/build-ebook.mjs",
+    "test": "node --test tests/"
   },
   "dependencies": {
+    "jose": "^6.2.19",
     "next": "^16.4.6",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

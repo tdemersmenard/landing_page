@@ -1,6 +1,7 @@
 import { Footer } from "@/components/Footer";
 import { Purchase } from "@/components/Purchase";
 import { aDroitAuCadeau } from "@/lib/cadeau";
+import { lienAcces } from "@/lib/acces";
 import { BRAND, BUMP_BOOKING_URL, CADEAU, PLAN_DE_MATCH_URL } from "@/lib/config";
 import { pageMeta } from "@/lib/meta";
 import { type PaymentIntent, stripeApi } from "@/lib/stripe";
@@ -35,6 +36,9 @@ export default async function MerciAchat({ searchParams }: { searchParams: Param
   const bump = pi?.metadata.order_bump === "oui";
   // Cadeau : achat avant la date limite ET parmi les 20 premiers (vraies ventes Stripe). Rien si Stripe ne répond pas.
   const cadeau = reussi && pi ? (await aDroitAuCadeau(pi)) === true : false;
+  // Accès à vie à la plateforme : lien signé (24 h, une seule fois, sans le courriel).
+  // Seulement pour un paiement réussi ; rien si le secret n'est pas configuré.
+  const acces = pi?.status === "succeeded" ? await lienAcces(pi.id) : null;
 
   return (
     <>
@@ -45,6 +49,15 @@ export default async function MerciAchat({ searchParams }: { searchParams: Param
               <p className="etiquette-verte">✓ Paiement reçu</p>
               <h1 className="titre mt-5">{t(prenom ? `Bienvenue dans ${BRAND}, ${prenom} !` : `Bienvenue dans ${BRAND} !`)}</h1>
               <p className="mt-4 text-lg text-doux">{t("Regarde tes courriels : ton accès est en route.")}</p>
+              {acces && (
+                <div className="carte mt-10 border-accent/50 p-6 sm:p-8">
+                  <p className="sous text-lg">{t("Ton accès à vie à la plateforme Method TDM")}</p>
+                  <p className="mt-2 text-doux">{t("Crée ton compte et active ton accès. Le lien est valide 24 h et sert une seule fois.")}</p>
+                  <a href={acces} className="btn mt-5 w-full" rel="noreferrer">
+                    Accéder à la plateforme
+                  </a>
+                </div>
+              )}
               {bump && (
                 <div className="carte mt-10 border-accent/50 p-6 sm:p-8">
                   <p className="sous text-lg">Ta séance de lancement 1-on-1 (45 min)</p>

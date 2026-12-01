@@ -1,4 +1,4 @@
-import { BUMP, OFFER_END, PRICE, PRICE_APRES } from "@/lib/config";
+import { BUMP, OFFER_END, OFFRE, PRICE, PRICE_APRES } from "@/lib/config";
 
 /**
  * L'heure qui décide du prix, au serveur comme dans le navigateur.
@@ -12,7 +12,7 @@ export const maintenant = () => Date.now() + decalage;
 export const END = new Date(OFFER_END).getTime();
 
 /** Vrai tant que l'offre Black Friday n'est pas finie. */
-export const offreActive = (t = maintenant()) => t < END;
+export const offreActive = (t = maintenant()) => OFFRE !== "abonnement" && t < END;
 
 /** Prix du programme (en dollars) à ce moment-là. */
 export const prixA = (actif: boolean) => (actif ? PRICE : PRICE_APRES);

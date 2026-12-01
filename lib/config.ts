@@ -1,3 +1,4 @@
+import { lireOffre } from "@/lib/abonnement";
 /** Toutes les valeurs du site. Rien de ça ne s'écrit en dur dans les pages. */
 
 /**
@@ -50,6 +51,11 @@ export const GARANTIE = {
   delaiDemande: "14 jours après la fin des 30 jours",
   delaiTraitement: "10 jours ouvrables",
 };
+
+/** Plateforme Method TDM : accès des acheteurs (bouton de /merci-achat) et abonnement. */
+export const APP_URL = (process.env.NEXT_PUBLIC_APP_URL || "https://app.methodtdm.com").replace(/\/+$/, "");
+/** Offre de la page de vente : « programme_87 » (défaut) ou « abonnement » (voir lib/abonnement.ts). */
+export const OFFRE = lireOffre(process.env.NEXT_PUBLIC_OFFRE);
 
 /** Appel « Plan de match » de 20 minutes, offert après l'achat. */
 export const PLAN_DE_MATCH_URL = "https://calendly.com/tdemersmenard-agencetdm/coaching";

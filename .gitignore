@@ -10,3 +10,6 @@ next-env.d.ts
 
 # Vidéo source (la version web est public/video.mp4)
 /*.mp4
+
+# Builds des tests de bout en bout (NEXT_DIST_DIR)
+/.next-*
