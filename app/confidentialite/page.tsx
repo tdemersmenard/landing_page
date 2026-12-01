@@ -25,7 +25,7 @@ export default function Confidentialite() {
             "Avec chaque formulaire : la date, la page, un numéro de référence et, s'il y en a dans le lien, les paramètres de campagne (utm et fbclid).",
             "Par le pixel Meta : les pages vues, la demande de l'ebook, le départ vers le paiement, ainsi que des données techniques comme l'adresse IP, le navigateur et les témoins (cookies) de Meta. Si tu as rempli un formulaire, ton courriel et ton téléphone sont aussi transmis à Meta sous forme hachée.",
           ],
-          "Tes renseignements et les paramètres de campagne sont gardés dans le stockage de session de ton navigateur (sessionStorage) jusqu'à ce que tu fermes l'onglet, pour ne pas te les redemander. On ne reçoit pas ton numéro de carte : il est traité directement par Stripe.",
+          "Tes renseignements et les paramètres de campagne sont gardés dans le stockage de session de ton navigateur (sessionStorage) jusqu'à ce que tu fermes l'onglet, pour ne pas te les redemander. Si tu arrives par le lien d'un partenaire de Method TDM, son code (et rien d'autre) est gardé 30 jours dans un témoin (cookie « tdm_ref ») pour lui attribuer une vente éventuelle. On ne reçoit pas ton numéro de carte : il est traité directement par Stripe.",
           "Si tu remplis le formulaire d'achat sans payer, ou si tu cliques sur le bouton d'achat après avoir demandé l'ebook, on reçoit quand même les renseignements que tu as envoyés.",
         ],
         [

@@ -3,7 +3,8 @@ import { BRAND, CURRENCY } from "@/lib/config";
 import { normalizePhone } from "@/lib/lead";
 import { contact, invalidResponse, telephoneOptionnel } from "@/lib/leadSchema";
 import { errorText } from "@/lib/make";
-import { montantCents } from "@/lib/offre";
+import { maintenant, montantCents } from "@/lib/offre";
+import { refDuCookie } from "@/lib/partenaire";
 import { type PaymentIntent, stripeApi } from "@/lib/stripe";
 
 const court = (max: number) => z.string().catch("").transform((s) => s.trim().slice(0, max));
@@ -34,7 +35,11 @@ export async function POST(request: Request) {
   if (!parsed.success) return invalidResponse(parsed.error);
 
   const { prenom, email, telephone: tel, utm_content, bump } = parsed.data;
-  const amount = montantCents(bump);
+  const t = maintenant();
+  const amount = montantCents(bump, t);
+  // Lien d'un partenaire Method TDM : l'app calcule sa commission sur le programme seulement (sans la séance).
+  const affiliate = refDuCookie(request.headers.get("cookie"));
+  const partenaire = affiliate ? { affiliate, montant_programme_cents: String(montantCents(false, t)) } : {};
   const reference = parsed.data.reference || crypto.randomUUID();
   try {
     const pi = await stripeApi<PaymentIntent>("payment_intents", {
@@ -45,7 +50,7 @@ export async function POST(request: Request) {
       excluded_payment_method_types: ["affirm", "klarna"],
       description: `${BRAND}, les 8 modules${bump ? " + séance de lancement 1-on-1" : ""}`,
       receipt_email: email,
-      metadata: { prenom, telephone: tel, email, reference, utm_content, order_bump: bump ? "oui" : "non" },
+      metadata: { prenom, telephone: tel, email, reference, utm_content, order_bump: bump ? "oui" : "non", ...partenaire },
     });
     // Le montant revient au navigateur : s'il diffère de celui affiché (ex. fin de l'offre entre-temps), il n'est pas confirmé.
     return Response.json({ clientSecret: pi.client_secret, amount: pi.amount });

@@ -1,10 +1,12 @@
 import { ATTRIBUTION, type Attribution } from "@/lib/lead";
+import { captureRef } from "@/lib/partenaire";
 
 const KEY = "attribution";
 let memory: Attribution = {}; // Repli si le navigateur bloque sessionStorage.
 
 /** À appeler au chargement. Une nouvelle URL de campagne remplace la précédente au complet. */
 export function captureAttribution() {
+  captureRef(); // Code partenaire (cookie 30 jours), indépendant des UTM.
   const params = new URLSearchParams(window.location.search);
   const found: Attribution = {};
   for (const k of ATTRIBUTION) {
